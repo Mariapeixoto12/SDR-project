@@ -104,7 +104,7 @@ Esta experiência valida a descodificação do sinal de referência utilizado, f
 
 ## Referências
 
-- [Artigo — Secção 2.8, Frame Decoding](https://www.ccs-labs.org/bib/bloessl2013ofdmreceiver/bloessl2013ofdmreceiver.pdf)
+- [Artigo - Secção 2.8, Frame Decoding](https://www.ccs-labs.org/bib/bloessl2013ofdmreceiver/bloessl2013ofdmreceiver.pdf)
 - [Código do Decode MAC](https://github.com/bastibl/gr-ieee802-11/blob/maint-3.10/lib/decode_mac.cc)
 - [Código do equalizador LS](https://github.com/bastibl/gr-ieee802-11/blob/maint-3.10/lib/equalizer/ls.cc)
 - [Código do Parse MAC](https://github.com/bastibl/gr-ieee802-11/blob/maint-3.10/lib/parse_mac.cc)
