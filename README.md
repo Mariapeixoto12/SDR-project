@@ -48,13 +48,13 @@ A explicação, as experiências e os resultados encontram-se em [WEEK3.md](week
 
 As capturas de ecrã estão na pasta [prints/week3](prints/week3/).
 
-Week 4 - Symbol Alignment
+## Week 4 - Symbol Alignment
 
-Nesta semana, estudámos o alinhamento dos símbolos OFDM e a remoção do prefixo cíclico pelo WiFi Sync Long. Acrescentámos um Stream to Vector e uma FFT de 64 pontos para observar as subportadoras no domínio da frequência.
+Nesta semana, estudámos o alinhamento dos símbolos OFDM e a remoção do prefixo cíclico pelo **WiFi Sync Long**. Acrescentámos um **Stream to Vector** e uma **FFT de 64 pontos** para observar as subportadoras no domínio da frequência.
 
-O circuito está disponível em WEEK4.grc, e a explicação, as experiências e os resultados encontram-se em WEEK4.md.
+O circuito está disponível em [WEEK4.grc](week4/WEEK4.grc), e a explicação, as experiências e os resultados encontram-se em [WEEK4.md](week4/WEEK4.md).
 
-As capturas de ecrã estão na pasta prints/week4.
+As capturas de ecrã estão na pasta [prints/week4](prints/week4/).
 
 ## Week 5 - Correção de fase
 
@@ -66,12 +66,12 @@ O [fluxograma](week5/WEEK5.grc), o [sinal de referência](week5/week5_referencia
 
 Estudámos a equalização e a leitura do campo SIGNAL. O [fluxograma](week6/WEEK6.grc) permite observar as etiquetas `encoding` e `frame bytes`; a explicação e a verificação inicial estão em [RESULTADOS.md](week6/RESULTADOS.md).
 
-Week 7 - Descodificação do payload
+## Week 7 - Descodificação do payload
 
-Acrescentámos os blocos WiFi Decode MAC, WiFi Parse MAC e Message Debug para estudar a descodificação da trama, incluindo o deinterleaving, a descodificação convolucional, o descrambling e a verificação CRC.
+Acrescentámos os blocos **WiFi Decode MAC**, **WiFi Parse MAC** e **Message Debug** para estudar a descodificação da trama, incluindo o deinterleaving, a descodificação convolucional, o descrambling e a verificação CRC.
 
-Utilizando o sinal de referência da Week 5, conseguimos recuperar uma trama MAC válida e o payload original de dez caracteres x.
+Utilizando o sinal de referência da Week 5, conseguimos recuperar uma trama MAC válida e o payload original de dez caracteres `x`.
 
-O circuito está disponível em WEEK7.grc, e a explicação, os testes e os resultados encontram-se em week7.md.
+O circuito está disponível em [WEEK7.grc](week7/WEEK7.grc), e a explicação, os testes e os resultados encontram-se em [week7.md](week7/week7.md).
 
-As capturas de ecrã estão na pasta prints/week7.
+As capturas de ecrã estão na pasta [prints/week7](prints/week7/).
