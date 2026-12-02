@@ -857,7 +857,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [2864, 416.0]
+    coordinate: [2864, 424.0]
     rotation: 0
     state: enabled
 - name: sum_correlation
