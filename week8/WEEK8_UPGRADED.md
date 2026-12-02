@@ -21,7 +21,7 @@ A restante cadeia de processamento OFDM foi mantida.
 
 ![Circuito da Week 8](../prints/week8/pluto_flowgraph.png)
 
-*Figura 1 — Circuito adaptado para a receção pelo ar.*
+*Figura 1 - Circuito adaptado para a receção pelo ar.*
 
 ## Configuração experimental
 
@@ -64,7 +64,7 @@ O bloco WiFi Parse MAC permitiu interpretar os campos do cabeçalho MAC, enquant
 
 ![Block ACK](../prints/week8/block_ack.png)
 
-*Figura 3 — Receção e descodificação de uma trama Block ACK.*
+*Figura 3 - Receção e descodificação de uma trama Block ACK.*
 
 Na Figura 3, é possível identificar uma trama do tipo Control e do subtipo Block ACK.
 
@@ -76,7 +76,7 @@ Neste caso, foi obtido um SNR estimado de 30.23 dB e um desvio de frequência de
 
 ![QoS Null](../prints/week8/Qos_null.png)
 
-*Figura 4 — Receção e descodificação de uma trama QoS Null.*
+*Figura 4 - Receção e descodificação de uma trama QoS Null.*
 
 Na Figura 4, é possível identificar uma trama do tipo Data e do subtipo QoS Null.
 
