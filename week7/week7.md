@@ -6,7 +6,7 @@ Partimos do circuito da Week 6 e acrescentámos os blocos **WiFi Decode MAC**, *
 
 O **WiFi Decode MAC** recupera os bits transmitidos e verifica a integridade da trama através do CRC. O **WiFi Parse MAC** interpreta o cabeçalho MAC, enquanto o **Message Debug** permite observar o resultado na consola.
 
-![Blocos acrescentados na Week 7](../prints/week7/week7_blocos.png)
+![Blocos acrescentados na Week 7](../prints/week7/diagrama_week7.png)
 
 *Figura 1 - Blocos acrescentados para a descodificação e interpretação da trama.*
 
@@ -70,7 +70,7 @@ Os Tag Debug apresentaram etiquetas `wifi_start` nas saídas do Sync Short e Syn
 
 ![Resultados das tags SIGNAL](../prints/week7/tag_signal.png)
 
-*Figura 2 — Codificação e comprimento da trama identificados pelo recetor.*
+*Figura 2 - Codificação e comprimento da trama identificados pelo recetor.*
 
 O **Message Debug** apresentou uma PDU de **34 bytes**, cujo conteúdo terminava em dez bytes `78`:
 
