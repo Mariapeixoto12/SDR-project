@@ -102,6 +102,24 @@ Na Week 7, completámos a cadeia de descodificação e verificámos a recuperaç
 
 Esta experiência valida a descodificação do sinal de referência utilizado, ficando a receção de tráfego Wi-Fi real para a Week 8.
 
+
+## Upgrade - MAC Frame Counter
+
+Acrescentámos um **Embedded Python Block** à saída do WiFi Decode MAC, em paralelo com o WiFi Parse MAC, para contar as tramas que passaram a verificação CRC.
+
+O bloco recebe uma mensagem PDU por cada trama válida e incrementa um contador, sem alterar a cadeia de descodificação original.
+
+Durante o teste com `week5_referencia.bin`, o contador chegou a **7 tramas MAC válidas**, mantendo a recuperação do payload `xxxxxxxxxx`.
+
+![Contador de tramas MAC válidas](../prints/week7/mac_counter.png)
+
+*Figura 5 — Contador de tramas MAC válidas durante a execução.*
+
+O circuito melhorado está disponível em [WEEK7_UPGRADED.grc](../upgrades/week7/WEEK7_UPGRADED.grc).
+
+Esta melhoria facilita a monitorização da descodificação, mas não permite calcular a taxa de erro de tramas (FER), pois não contabiliza as tramas transmitidas.
+
+
 ## Referências
 
 - [Artigo - Secção 2.8, Frame Decoding](https://www.ccs-labs.org/bib/bloessl2013ofdmreceiver/bloessl2013ofdmreceiver.pdf)
