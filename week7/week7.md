@@ -113,7 +113,7 @@ Durante o teste com `week5_referencia.bin`, o contador chegou a **7 tramas MAC v
 
 ![Contador de tramas MAC válidas](../prints/week7/mac_counter.png)
 
-*Figura 5 — Contador de tramas MAC válidas durante a execução.*
+*Figura 5 - Contador de tramas MAC válidas durante a execução.*
 
 O circuito melhorado está disponível em [WEEK7_UPGRADED.grc](../upgrades/week7/WEEK7_UPGRADED.grc).
 
