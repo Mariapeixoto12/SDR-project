@@ -1,0 +1,1337 @@
+options:
+  parameters:
+    author: ''
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: ''
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: WEEK8_UPGRADED
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Week 8 - Interoperability
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: nwin
+  id: variable
+  parameters:
+    comment: Comparar 16, 48 e 96 amostras
+    value: '48'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [528, 16.0]
+    rotation: 0
+    state: enabled
+- name: playback_rate
+  id: variable
+  parameters:
+    comment: Amostras por segundo reproduzidas no computador
+    value: '10000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [720, 16.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: "Taxa de amostragem de refer\xEAncia para o eixo temporal (loopback)"
+    value: '20000000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [184, 16.0]
+    rotation: 0
+    state: enabled
+- name: avoid_zero
+  id: blocks_add_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Evita divisao por zero no arranque.
+    const: 1e-8
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1368, 464.0]
+    rotation: 0
+    state: enabled
+- name: blocks_complex_to_mag_0
+  id: blocks_complex_to_mag
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '64'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2792, 472.0]
+    rotation: 0
+    state: disabled
+- name: blocks_delay_0
+  id: blocks_delay
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    delay: '16'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_ports: '1'
+    showports: 'False'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [984, 648.0]
+    rotation: 0
+    state: enabled
+- name: blocks_head_0
+  id: blocks_head
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_items: '1'
+    type: complex
+    vlen: '64'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2192, 984.0]
+    rotation: 180
+    state: disabled
+- name: blocks_head_1
+  id: blocks_head
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: "Primeiro s\xEDmbolo de dados ap\xF3s o equalizador"
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_items: '48'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1912, 888.0]
+    rotation: 180
+    state: disabled
+- name: blocks_message_debug_0
+  id: blocks_message_debug
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    en_uvec: 'True'
+    log_level: info
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1576, 624.0]
+    rotation: 180
+    state: disabled
+- name: blocks_moving_average_xx_0
+  id: blocks_moving_average_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    length: nwin
+    max_iter: '4096'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    scale: '1'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1032, 432.0]
+    rotation: 0
+    state: enabled
+- name: blocks_moving_average_xx_0_0
+  id: blocks_moving_average_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    length: nwin
+    max_iter: '4096'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    scale: '1'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [792, 544.0]
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_xx_0
+  id: blocks_multiply_const_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: 1+0j
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '64'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2560, 672.0]
+    rotation: 180
+    state: disabled
+- name: blocks_multiply_xx_0
+  id: blocks_multiply_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1104, 576.0]
+    rotation: 0
+    state: enabled
+- name: blocks_skiphead_0
+  id: blocks_skiphead
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_items: '3'
+    type: complex
+    vlen: '64'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2360, 984.0]
+    rotation: 180
+    state: disabled
+- name: blocks_stream_to_vector_0
+  id: blocks_stream_to_vector
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_items: '64'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2320, 480.0]
+    rotation: 0
+    state: enabled
+- name: blocks_tag_debug_0
+  id: blocks_tag_debug
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    display: 'True'
+    filter: '""'
+    name: '"Sync Short"'
+    num_inputs: '1'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1760, 128.0]
+    rotation: 0
+    state: disabled
+- name: blocks_tag_debug_0_0
+  id: blocks_tag_debug
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    display: 'True'
+    filter: '""'
+    name: '"Sync Long"'
+    num_inputs: '1'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2320, 352.0]
+    rotation: 0
+    state: disabled
+- name: blocks_tag_debug_1
+  id: blocks_tag_debug
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    display: 'True'
+    filter: '"encoding"'
+    name: '"SIGNAL - encoding"'
+    num_inputs: '1'
+    type: byte
+    vlen: '48'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1992, 592.0]
+    rotation: 180
+    state: disabled
+- name: blocks_tag_debug_signal_length
+  id: blocks_tag_debug
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    display: 'True'
+    filter: '"frame bytes"'
+    name: '"SIGNAL - frame bytes"'
+    num_inputs: '1'
+    type: byte
+    vlen: '48'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2048, 472.0]
+    rotation: 180
+    state: disabled
+- name: blocks_transcendental_0
+  id: blocks_transcendental
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: sqrt
+    type: float
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1256, 584.0]
+    rotation: 0
+    state: enabled
+- name: conjugate
+  id: blocks_conjugate_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [720, 264.0]
+    rotation: 0
+    state: enabled
+- name: delay_16
+  id: blocks_delay
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    delay: '16'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_ports: '1'
+    showports: 'False'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [544, 256.0]
+    rotation: 0
+    state: enabled
+- name: delay_16_0
+  id: blocks_delay
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    delay: '320'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_ports: '1'
+    showports: 'False'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1848, 424.0]
+    rotation: 0
+    state: enabled
+- name: digital_ofdm_serializer_vcc_0
+  id: digital_ofdm_serializer_vcc
+  parameters:
+    affinity: ''
+    alias: ''
+    carr_offset_key: '""'
+    comment: ''
+    fft_len: '64'
+    input_is_shifted: 'True'
+    len_tag_key: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    occupied_carriers: (tuple(k for k in range(-26, 27) if k not in (-21, -7, 0, 7,
+      21)),)
+    packet_len_tag_key: '""'
+    symbols_skipped: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1960, 976.0]
+    rotation: 180
+    state: disabled
+- name: epy_block_0
+  id: epy_block
+  parameters:
+    _source_code: "\nfrom gnuradio import gr\nimport pmt\nimport time\nimport math\n\
+      import csv\nimport os\n\nfrom datetime import datetime\n\n\nclass blk(gr.basic_block):\n\
+      \n    def __init__(self, equalizer=\"LMS\", report_interval=5.0):\n\n      \
+      \  gr.basic_block.__init__(\n            self,\n            name=\"MAC Frame\
+      \ Counter\",\n            in_sig=None,\n            out_sig=None\n        )\n\
+      \n        self.equalizer = equalizer\n        self.report_interval = report_interval\n\
+      \n        self.csv_file = None\n        self.csv_writer = None\n        self.csv_path\
+      \ = None\n\n        # Encoding information\n        self.encoding_map = {\n\
+      \            0: (\"BPSK\", \"1/2\", 6),\n            1: (\"BPSK\", \"3/4\",\
+      \ 9),\n            2: (\"QPSK\", \"1/2\", 12),\n            3: (\"QPSK\", \"\
+      3/4\", 18),\n            4: (\"16-QAM\", \"1/2\", 24),\n            5: (\"16-QAM\"\
+      , \"3/4\", 36),\n            6: (\"64-QAM\", \"2/3\", 48),\n            7: (\"\
+      64-QAM\", \"3/4\", 54)\n        }\n\n        # MAC frame types\n        self.frame_type_map\
+      \ = {\n            0: \"Management\",\n            1: \"Control\",\n       \
+      \     2: \"Data\",\n            3: \"Extension\"\n        }\n\n        # MAC\
+      \ frame subtypes\n        self.frame_subtype_map = {\n            0: {\n   \
+      \             0: \"Association Request\",\n                1: \"Association\
+      \ Response\",\n                2: \"Reassociation Request\",\n             \
+      \   3: \"Reassociation Response\",\n                4: \"Probe Request\",\n\
+      \                5: \"Probe Response\",\n                8: \"Beacon\",\n  \
+      \              9: \"ATIM\",\n                10: \"Disassociation\",\n     \
+      \           11: \"Authentication\",\n                12: \"Deauthentication\"\
+      ,\n                13: \"Action\"\n            },\n            1: {\n      \
+      \          7: \"Control Wrapper\",\n                8: \"Block ACK Request\"\
+      ,\n                9: \"Block ACK\",\n                10: \"PS-Poll\",\n   \
+      \             11: \"RTS\",\n                12: \"CTS\",\n                13:\
+      \ \"ACK\",\n                14: \"CF-End\",\n                15: \"CF-End +\
+      \ CF-ACK\"\n            },\n            2: {\n                0: \"Data\",\n\
+      \                4: \"Null\",\n                8: \"QoS Data\",\n          \
+      \      12: \"QoS Null\"\n            }\n        }\n\n        self.message_port_register_in(\n\
+      \            pmt.intern(\"frame\")\n        )\n\n        self.set_msg_handler(\n\
+      \            pmt.intern(\"frame\"),\n            self.handle_frame\n       \
+      \ )\n\n    def start(self):\n\n        # Reset statistics\n        self.count\
+      \ = 0\n\n        self.start_time = time.monotonic()\n        self.last_report\
+      \ = self.start_time\n\n        self.snr_sum = 0.0\n        self.snr_count =\
+      \ 0\n\n        self.cfo_sum = 0.0\n        self.cfo_abs_sum = 0.0\n        self.cfo_count\
+      \ = 0\n\n        self.modulation_counts = {\n            \"BPSK\": 0,\n    \
+      \        \"QPSK\": 0,\n            \"16-QAM\": 0,\n            \"64-QAM\": 0,\n\
+      \            \"Unknown\": 0\n        }\n\n        self.frame_type_counts = {\n\
+      \            \"Management\": 0,\n            \"Control\": 0,\n            \"\
+      Data\": 0,\n            \"Extension\": 0,\n            \"Unknown\": 0\n    \
+      \    }\n\n        self.frame_subtype_counts = {}\n\n        # Create results\
+      \ folder\n        results_dir = os.path.join(\n            os.path.dirname(os.path.abspath(__file__)),\n\
+      \            \"results\"\n        )\n\n        os.makedirs(results_dir, exist_ok=True)\n\
+      \n        # Unique filename for each experiment\n        timestamp = datetime.now().strftime(\n\
+      \            \"%Y%m%d_%H%M%S_%f\"\n        )\n\n        filename = (\n     \
+      \       f\"receiver_{self.equalizer}_{timestamp}.csv\"\n        )\n\n      \
+      \  self.csv_path = os.path.join(\n            results_dir,\n            filename\n\
+      \        )\n\n        # Create CSV file\n        self.csv_file = open(\n   \
+      \         self.csv_path,\n            \"w\",\n            newline=\"\",\n  \
+      \          encoding=\"utf-8\"\n        )\n\n        self.csv_writer = csv.writer(self.csv_file)\n\
+      \n        # CSV header\n        self.csv_writer.writerow([\n            \"frame_number\"\
+      ,\n            \"elapsed_time_s\",\n            \"equalizer\",\n           \
+      \ \"snr_db\",\n            \"cfo_hz\",\n            \"abs_cfo_hz\",\n      \
+      \      \"encoding\",\n            \"modulation\",\n            \"coding_rate\"\
+      ,\n            \"data_rate_mbps\",\n            \"frame_type\",\n          \
+      \  \"frame_subtype\",\n            \"frame_length_bytes\"\n        ])\n\n  \
+      \      self.csv_file.flush()\n\n        print(\n            \"\\nReceiver statistics\
+      \ started\",\n            flush=True\n        )\n\n        print(\n        \
+      \    f\"Equalizer: {self.equalizer}\",\n            flush=True\n        )\n\n\
+      \        print(\n            f\"CSV file: {self.csv_path}\",\n            flush=True\n\
+      \        )\n\n        return True\n\n    def get_number(self, metadata, key):\n\
+      \n        if not pmt.is_dict(metadata):\n            return None\n\n       \
+      \ value = pmt.dict_ref(\n            metadata,\n            pmt.intern(key),\n\
+      \            pmt.PMT_NIL\n        )\n\n        if pmt.is_uint64(value):\n  \
+      \          result = pmt.to_uint64(value)\n\n        elif pmt.is_integer(value):\n\
+      \            result = pmt.to_long(value)\n\n        elif pmt.is_real(value):\n\
+      \            result = pmt.to_double(value)\n\n        else:\n            return\
+      \ None\n\n        if not math.isfinite(result):\n            return None\n\n\
+      \        return result\n\n    def handle_frame(self, msg):\n\n        if not\
+      \ pmt.is_pair(msg):\n            return\n\n        metadata = pmt.car(msg)\n\
+      \        payload = pmt.cdr(msg)\n\n        # Validate PDU payload\n        if\
+      \ not pmt.is_u8vector(payload):\n            return\n\n        frame = bytes(\n\
+      \            pmt.u8vector_elements(payload)\n        )\n\n        if len(frame)\
+      \ < 2:\n            return\n\n        self.count += 1\n\n        now = time.monotonic()\n\
+      \n        elapsed_time = now - self.start_time\n\n        # Extract metadata\n\
+      \        snr = self.get_number(metadata, \"snr\")\n\n        cfo = self.get_number(\n\
+      \            metadata,\n            \"frequency offset\"\n        )\n\n    \
+      \    encoding = self.get_number(\n            metadata,\n            \"encoding\"\
+      \n        )\n\n        # SNR statistics\n        if snr is not None:\n\n   \
+      \         self.snr_sum += snr\n            self.snr_count += 1\n\n        #\
+      \ CFO statistics\n        if cfo is not None:\n\n            self.cfo_sum +=\
+      \ cfo\n            self.cfo_abs_sum += abs(cfo)\n            self.cfo_count\
+      \ += 1\n\n        # Identify modulation\n        modulation = \"Unknown\"\n\
+      \        coding_rate = \"N/A\"\n        data_rate = None\n\n        if encoding\
+      \ in self.encoding_map:\n\n            modulation, coding_rate, data_rate =\
+      \ (\n                self.encoding_map[encoding]\n            )\n\n        self.modulation_counts[modulation]\
+      \ += 1\n\n        # Decode MAC Frame Control\n        protocol_version = frame[0]\
+      \ & 0x03\n\n        frame_type = (frame[0] >> 2) & 0x03\n\n        frame_subtype\
+      \ = (frame[0] >> 4) & 0x0F\n\n        frame_type_name = \"Unknown\"\n      \
+      \  frame_subtype_name = \"Unknown\"\n\n        if protocol_version == 0:\n\n\
+      \            frame_type_name = self.frame_type_map.get(\n                frame_type,\n\
+      \                \"Unknown\"\n            )\n\n            frame_subtype_name\
+      \ = (\n                self.frame_subtype_map\n                .get(frame_type,\
+      \ {})\n                .get(\n                    frame_subtype,\n         \
+      \           f\"Subtype {frame_subtype}\"\n                )\n            )\n\
+      \n        # Update MAC frame counters\n        self.frame_type_counts[frame_type_name]\
+      \ += 1\n\n        subtype_key = (\n            f\"{frame_type_name}: {frame_subtype_name}\"\
+      \n        )\n\n        self.frame_subtype_counts[subtype_key] = (\n        \
+      \    self.frame_subtype_counts.get(\n                subtype_key,\n        \
+      \        0\n            ) + 1\n        )\n\n        # Save individual frame\
+      \ to CSV\n        self.csv_writer.writerow([\n            self.count,\n    \
+      \        round(elapsed_time, 6),\n            self.equalizer,\n            snr,\n\
+      \            cfo,\n            abs(cfo) if cfo is not None else None,\n    \
+      \        encoding,\n            modulation,\n            coding_rate,\n    \
+      \        data_rate,\n            frame_type_name,\n            frame_subtype_name,\n\
+      \            len(frame)\n        ])\n\n        # Periodic terminal report\n\
+      \        if (\n            self.count == 1\n            or now - self.last_report\n\
+      \            >= self.report_interval\n        ):\n\n            self.print_summary(\"\
+      Receiver statistics\")\n\n            self.csv_file.flush()\n\n            self.last_report\
+      \ = now\n\n    def print_summary(self, title):\n\n        elapsed_time = (\n\
+      \            time.monotonic() - self.start_time\n        )\n\n        frames_per_second\
+      \ = (\n            self.count / max(elapsed_time, 1e-9)\n        )\n\n     \
+      \   mean_snr = (\n            f\"{self.snr_sum / self.snr_count:.2f}\"\n   \
+      \         if self.snr_count else \"N/A\"\n        )\n\n        mean_cfo = (\n\
+      \            f\"{self.cfo_sum / self.cfo_count:.2f}\"\n            if self.cfo_count\
+      \ else \"N/A\"\n        )\n\n        mean_abs_cfo = (\n            f\"{self.cfo_abs_sum\
+      \ / self.cfo_count:.2f}\"\n            if self.cfo_count else \"N/A\"\n    \
+      \    )\n\n        print(\n            f\"\\n===== {title} =====\\n\"\n\n   \
+      \         f\"Equalizer: {self.equalizer}\\n\"\n            f\"Valid MAC frames:\
+      \ {self.count}\\n\"\n            f\"Execution time: {elapsed_time:.2f} s\\n\"\
+      \n            f\"Frames/s: {frames_per_second:.2f}\\n\"\n\n            f\"Mean\
+      \ SNR: {mean_snr} dB\\n\"\n            f\"Mean CFO: {mean_cfo} Hz\\n\"\n   \
+      \         f\"Mean Abs CFO: {mean_abs_cfo} Hz\\n\"\n\n            f\"SNR samples:\
+      \ {self.snr_count}\\n\"\n            f\"CFO samples: {self.cfo_count}\\n\"\n\
+      \n            f\"Modulation Counts: \"\n            f\"{self.modulation_counts}\\\
+      n\"\n\n            f\"Frame Type Counts: \"\n            f\"{self.frame_type_counts}\\\
+      n\"\n\n            f\"Frame Subtype Counts: \"\n            f\"{self.frame_subtype_counts}\\\
+      n\",\n\n            flush=True\n        )\n\n    def stop(self):\n\n       \
+      \ if self.csv_file is not None:\n\n            self.print_summary(\n       \
+      \         \"FINAL RECEIVER STATISTICS\"\n            )\n\n            self.csv_file.flush()\n\
+      \            self.csv_file.close()\n\n            self.csv_file = None\n   \
+      \         self.csv_writer = None\n\n            print(\n                f\"\
+      Results saved to: {self.csv_path}\",\n                flush=True\n         \
+      \   )\n\n        return True\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    equalizer: '"LMS"'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    report_interval: '5'
+  states:
+    _io_cache: ('MAC Frame Counter', 'blk', [('equalizer', "'LMS'"), ('report_interval',
+      '5.0')], [('frame', 'message', 1)], [], '', ['equalizer', 'report_interval'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1832, 784.0]
+    rotation: 180
+    state: enabled
+- name: fft_vxx_1
+  id: fft_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    fft_size: '64'
+    forward: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nthreads: '1'
+    shift: 'True'
+    type: complex
+    window: window.rectangular(64)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2536, 440.0]
+    rotation: 0
+    state: enabled
+- name: file_source
+  id: blocks_file_source
+  parameters:
+    affinity: ''
+    alias: ''
+    begin_tag: pmt.PMT_NIL
+    comment: Amostras complexas do loopback, captadas antes do canal simulado
+    file: C:\Users\Maria\Desktop\MESTRADO\SDR\week5\week5_referencia.bin
+    length: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    offset: '0'
+    repeat: 'False'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [48, 248.0]
+    rotation: 0
+    state: disabled
+- name: ieee802_11_decode_mac_0
+  id: ieee802_11_decode_mac
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    debug: 'False'
+    log: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2064, 704.0]
+    rotation: 180
+    state: enabled
+- name: ieee802_11_frame_equalizer_0
+  id: ieee802_11_frame_equalizer
+  parameters:
+    affinity: ''
+    algo: ieee802_11.LMS
+    alias: ''
+    bw: samp_rate
+    comment: ''
+    debug: 'False'
+    freq: '2437000000'
+    log: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2296, 648.0]
+    rotation: 180
+    state: enabled
+- name: ieee802_11_parse_mac_0
+  id: ieee802_11_parse_mac
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    debug: 'False'
+    log: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1880, 704.0]
+    rotation: 180
+    state: enabled
+- name: ieee802_11_sync_long_0
+  id: ieee802_11_sync_long
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    debug: 'False'
+    log: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    sync_length: '320'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2072, 352.0]
+    rotation: 0
+    state: enabled
+- name: ieee802_11_sync_short_0
+  id: ieee802_11_sync_short
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    debug: 'False'
+    log: 'False'
+    maxoutbuf: '0'
+    min_plateau: '16'
+    minoutbuf: '0'
+    threshold: '0.8'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1688, 264.0]
+    rotation: 0
+    state: enabled
+- name: iio_pluto_source_0
+  id: iio_pluto_source
+  parameters:
+    affinity: ''
+    alias: ''
+    bandwidth: '20000000'
+    bbdc: 'True'
+    buffer_size: '32768'
+    comment: ''
+    filter: ''
+    filter_source: '''Auto'''
+    fpass: '0'
+    frequency: '2437000000'
+    fstop: '0'
+    gain1: '''slow_attack'''
+    len_tag_key: packet_len
+    manual_gain1: '64'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    quadrature: 'True'
+    rfdc: 'True'
+    samplerate: samp_rate
+    type: fc32
+    uri: ip:192.168.2.1
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [240, 348.0]
+    rotation: 0
+    state: enabled
+- name: instant_power
+  id: blocks_complex_to_mag_squared
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [552, 576.0]
+    rotation: 0
+    state: enabled
+- name: magnitude
+  id: blocks_complex_to_mag
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1232, 376.0]
+    rotation: 0
+    state: enabled
+- name: multiply
+  id: blocks_multiply_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [808, 408.0]
+    rotation: 0
+    state: enabled
+- name: normalize
+  id: blocks_divide_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1512, 368.0]
+    rotation: 0
+    state: enabled
+- name: pdu_pdu_to_tagged_stream_0
+  id: pdu_pdu_to_tagged_stream
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    tag: packet_len
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2088, 888.0]
+    rotation: 180
+    state: disabled
+- name: playback
+  id: blocks_throttle2
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    ignoretag: 'True'
+    limit: auto
+    maximum: '0.1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samples_per_second: playback_rate
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [312, 272.0]
+    rotation: 0
+    state: disabled
+- name: qtgui_const_sink_x_0
+  id: qtgui_const_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    grid: 'False'
+    gui_hint: ''
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'True'
+    marker1: '0'
+    marker10: '0'
+    marker2: '0'
+    marker3: '0'
+    marker4: '0'
+    marker5: '0'
+    marker6: '0'
+    marker7: '0'
+    marker8: '0'
+    marker9: '0'
+    name: '""'
+    nconnections: '1'
+    size: '48'
+    style1: '0'
+    style10: '0'
+    style2: '0'
+    style3: '0'
+    style4: '0'
+    style5: '0'
+    style6: '0'
+    style7: '0'
+    style8: '0'
+    style9: '0'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    xmax: '2'
+    xmin: '-2'
+    ymax: '2'
+    ymin: '-2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1688, 880.0]
+    rotation: 180
+    state: disabled
+- name: qtgui_const_sink_x_1
+  id: qtgui_const_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    axislabels: 'True'
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    grid: 'False'
+    gui_hint: ''
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'True'
+    marker1: '0'
+    marker10: '0'
+    marker2: '0'
+    marker3: '0'
+    marker4: '0'
+    marker5: '0'
+    marker6: '0'
+    marker7: '0'
+    marker8: '0'
+    marker9: '0'
+    name: '"Entrada do equalizador"'
+    nconnections: '1'
+    size: '48'
+    style1: '0'
+    style10: '0'
+    style2: '0'
+    style3: '0'
+    style4: '0'
+    style5: '0'
+    style6: '0'
+    style7: '0'
+    style8: '0'
+    style9: '0'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    xmax: '2'
+    xmin: '-2'
+    ymax: '2'
+    ymin: '-2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1688, 976.0]
+    rotation: 180
+    state: disabled
+- name: qtgui_vector_sink_f_0
+  id: qtgui_vector_sink_f
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    average: '1.0'
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    grid: 'False'
+    gui_hint: ''
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: FFT Output - OFDM Subcarriers
+    nconnections: '1'
+    ref_level: '0'
+    showports: 'False'
+    update_time: '0.10'
+    vlen: '64'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    x_axis_label: Subcarrier index
+    x_start: '0'
+    x_step: '1'
+    x_units: '""'
+    y_axis_label: Magnitude
+    y_units: '""'
+    ymax: '10'
+    ymin: '-140'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2984, 424.0]
+    rotation: 0
+    state: disabled
+- name: sum_correlation
+  id: fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: '[1.0] * nwin'
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1016, 408.0]
+    rotation: 0
+    state: disabled
+- name: sum_power
+  id: fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: '[1.0] * nwin'
+    type: fff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [824, 704.0]
+    rotation: 0
+    state: disabled
+- name: time_plot
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'False'
+    grid: 'True'
+    gui_hint: ''
+    label1: Correlacao
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '"Detecao de trama (gravacao Wi-Fi)"'
+    nconnections: '1'
+    size: '768'
+    srate: samp_rate
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: 3e-6
+    tr_level: '0.7'
+    tr_mode: qtgui.TRIG_MODE_NORM
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Autocorrelacao normalizada
+    ymax: '1.2'
+    ymin: '0'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1608, 432.0]
+    rotation: 0
+    state: disabled
+
+connections:
+- [avoid_zero, '0', normalize, '1']
+- [blocks_complex_to_mag_0, '0', qtgui_vector_sink_f_0, '0']
+- [blocks_delay_0, '0', blocks_multiply_xx_0, '1']
+- [blocks_head_0, '0', digital_ofdm_serializer_vcc_0, '0']
+- [blocks_head_1, '0', qtgui_const_sink_x_0, '0']
+- [blocks_moving_average_xx_0, '0', ieee802_11_sync_short_0, '1']
+- [blocks_moving_average_xx_0, '0', magnitude, '0']
+- [blocks_moving_average_xx_0_0, '0', blocks_delay_0, '0']
+- [blocks_moving_average_xx_0_0, '0', blocks_multiply_xx_0, '0']
+- [blocks_multiply_const_xx_0, '0', blocks_skiphead_0, '0']
+- [blocks_multiply_const_xx_0, '0', ieee802_11_frame_equalizer_0, '0']
+- [blocks_multiply_xx_0, '0', blocks_transcendental_0, '0']
+- [blocks_skiphead_0, '0', blocks_head_0, '0']
+- [blocks_stream_to_vector_0, '0', fft_vxx_1, '0']
+- [blocks_transcendental_0, '0', avoid_zero, '0']
+- [conjugate, '0', multiply, '1']
+- [delay_16, '0', conjugate, '0']
+- [delay_16_0, '0', ieee802_11_sync_long_0, '1']
+- [digital_ofdm_serializer_vcc_0, '0', qtgui_const_sink_x_1, '0']
+- [fft_vxx_1, '0', blocks_complex_to_mag_0, '0']
+- [fft_vxx_1, '0', blocks_multiply_const_xx_0, '0']
+- [fft_vxx_1, '0', ieee802_11_frame_equalizer_0, '0']
+- [file_source, '0', playback, '0']
+- [ieee802_11_decode_mac_0, out, epy_block_0, frame]
+- [ieee802_11_decode_mac_0, out, ieee802_11_parse_mac_0, in]
+- [ieee802_11_frame_equalizer_0, '0', blocks_tag_debug_1, '0']
+- [ieee802_11_frame_equalizer_0, '0', blocks_tag_debug_signal_length, '0']
+- [ieee802_11_frame_equalizer_0, '0', ieee802_11_decode_mac_0, '0']
+- [ieee802_11_frame_equalizer_0, symbols, pdu_pdu_to_tagged_stream_0, pdus]
+- [ieee802_11_parse_mac_0, out, blocks_message_debug_0, print]
+- [ieee802_11_sync_long_0, '0', blocks_stream_to_vector_0, '0']
+- [ieee802_11_sync_long_0, '0', blocks_tag_debug_0_0, '0']
+- [ieee802_11_sync_short_0, '0', blocks_tag_debug_0, '0']
+- [ieee802_11_sync_short_0, '0', delay_16_0, '0']
+- [ieee802_11_sync_short_0, '0', ieee802_11_sync_long_0, '0']
+- [iio_pluto_source_0, '0', delay_16, '0']
+- [iio_pluto_source_0, '0', ieee802_11_sync_short_0, '0']
+- [iio_pluto_source_0, '0', instant_power, '0']
+- [iio_pluto_source_0, '0', multiply, '0']
+- [instant_power, '0', blocks_moving_average_xx_0_0, '0']
+- [instant_power, '0', sum_power, '0']
+- [magnitude, '0', normalize, '0']
+- [multiply, '0', blocks_moving_average_xx_0, '0']
+- [multiply, '0', sum_correlation, '0']
+- [normalize, '0', ieee802_11_sync_short_0, '2']
+- [normalize, '0', time_plot, '0']
+- [pdu_pdu_to_tagged_stream_0, '0', blocks_head_1, '0']
+- [playback, '0', delay_16, '0']
+- [playback, '0', ieee802_11_sync_short_0, '0']
+- [playback, '0', instant_power, '0']
+- [playback, '0', multiply, '0']
+- [sum_correlation, '0', ieee802_11_sync_short_0, '1']
+- [sum_correlation, '0', magnitude, '0']
+- [sum_power, '0', avoid_zero, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0
