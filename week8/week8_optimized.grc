@@ -752,7 +752,7 @@ blocks:
     alias: ''
     bandwidth: '20000000'
     bbdc: 'True'
-    buffer_size: '32768'
+    buffer_size: '262144'
     comment: ''
     filter: ''
     filter_source: '''Auto'''
@@ -768,7 +768,7 @@ blocks:
     rfdc: 'True'
     samplerate: samp_rate
     type: fc32
-    uri: ip:192.168.2.1
+    uri: usb:1.4.5
   states:
     bus_sink: false
     bus_source: false
