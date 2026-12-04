@@ -374,4 +374,4 @@ Numa próxima etapa, pretendemos avaliar quantitativamente o desempenho do recet
 
 ## Utilização de IA
 
-O ChatGPT foi utilizado como apoio na resolução de problemas, desenvolvimento do código Python, interpretação dos resultados e organização da documentação.
+O ChatGPT foi utilizado como apoio na resolução de problemas, desenvolvimento do código Python e organização da documentação.
