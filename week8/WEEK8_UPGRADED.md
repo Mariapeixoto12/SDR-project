@@ -21,9 +21,25 @@ Para realizar a receção pelo ar, efetuámos as seguintes alterações:
 
 Nesta primeira etapa, a restante cadeia de processamento OFDM foi mantida.
 
+O circuito inicial encontra-se em [week8_upgrated.grc](week8_upgrated.grc). A versão otimizada encontra-se em [week8_optimized.grc](week8_optimized.grc), com o ID `WEEK8_OPTIMIZED`, distinto do ID da versão inicial.
+
 ![Circuito da Week 8](../prints/week8/pluto_flowgraph.png)
 
 *Figura 1 - Circuito adaptado para a receção pelo ar.*
+
+## Ligação ao ADALM-Pluto
+
+A comunicação entre o ADALM-Pluto e o computador é realizada através de USB.
+
+Como o endereço USB pode variar entre dispositivos ou após uma nova ligação, podemos identificar o endereço através do seguinte comando no Radioconda Prompt:
+
+```bash
+iio_info -s
+```
+
+O endereço apresentado (`usb:x.x.x`) deve ser colocado no campo `IIO context URI` do bloco PlutoSDR Source.
+
+Antes de executar o circuito, devemos também confirmar o canal da rede Wi-Fi e atualizar a frequência central no PlutoSDR Source e no WiFi Frame Equalizer, caso necessário.
 
 ## Configuração experimental
 
@@ -167,7 +183,7 @@ Após a revisão da conversão dos tipos de dados PMT, conseguimos identificar c
 
 *Figura 7 - Identificação automática da modulação BPSK.*
 
-Acrescentámos também um contador para cada modulação, tendo sido possível identificar tramas BPSK e 16-QAM durante os testes realizados pelo ar.
+Acrescentámos também um contador para cada modulação, tendo sido possível identificar inicialmente tramas BPSK e 16-QAM e, em ensaios posteriores, também QPSK.
 
 ### Identificação dos tipos de tramas MAC
 
@@ -210,7 +226,7 @@ Cada linha do ficheiro contém as informações relativas a uma trama válida:
 - SNR e CFO.
 - Modulação, Coding Rate e Data Rate.
 - Tipo e subtipo MAC.
-- Comprimento da trama.
+- Comprimento da PDU descodificada, sem os quatro bytes do FCS.
 - Equalizador utilizado.
 
 Reduzimos também a frequência de impressão no terminal. Em vez de apresentar todas as estatísticas sempre que recebemos uma trama, passámos a apresentar resumos acumulados com um intervalo mínimo de cinco segundos, desencadeados pela chegada de novas tramas.
@@ -242,6 +258,28 @@ A exportação automática foi validada através da criação do seguinte fichei
 
 Foi também implementado um resumo final da execução, cuja apresentação ainda deverá ser validada.
 
+### Resultados adicionais - receção pelo ar
+
+Num ensaio realizado a 4 de dezembro de 2026, com resultados registados para o equalizador LMS, foram contabilizadas 5377 tramas válidas. A última trama foi registada 89.50 s após o início da execução.
+
+| Modulação | Tramas válidas | Percentagem |
+|---|---:|---:|
+| BPSK | 1796 | 33.4% |
+| QPSK | 1490 | 27.7% |
+| 16-QAM | 2091 | 38.9% |
+| 64-QAM | 0 | 0.0% |
+| Total | 5377 | 100% |
+
+Foram observados 19 comprimentos distintos de PDUs, entre 10 e 375 bytes, excluindo o FCS.
+
+Estes resultados confirmam que o recetor já consegue descodificar tramas de diferentes comprimentos e utilizar diferentes modulações, sem recorrer ao encaminhamento dinâmico de amostras no Sync Short.
+
+A ausência de tramas 64-QAM neste ensaio não demonstra que o recetor seja incapaz de as descodificar, uma vez que não conhecemos as modulações de todas as tramas transmitidas.
+
+[Resultados do ensaio de 4 de dezembro](results/receiver_LMS_20261204_090634_021697.csv)
+
+Como o tráfego transmitido não foi controlado, estes resultados não permitem determinar o PDR nem concluir que uma modulação ou configuração apresenta melhor desempenho do que outra.
+
 ## Análise automática dos resultados
 
 Para facilitar a análise dos ficheiros CSV, desenvolvemos um programa Python independente do GNU Radio, denominado `analyze_results.py`.
@@ -266,6 +304,20 @@ A implementação encontra-se concluída, faltando validar a execução do progr
 
 ---
 
+## Otimização do recetor
+
+Na versão otimizada, substituímos os filtros FIR utilizados para calcular as somas de autocorrelação e potência por blocos Moving Average.
+
+Introduzimos também uma normalização simétrica da autocorrelação, removemos operações redundantes e desativámos os ramos de visualização desnecessários.
+
+Foram realizados testes com os equalizadores LS, LMS, COMB e STA e com diferentes tamanhos de buffer.
+
+A configuração atualmente selecionada no circuito otimizado utiliza LMS e um buffer de 262144 amostras.
+
+Como os testes pelo ar foram realizados com tráfego variável e na presença de overflows, esta seleção é provisória.
+
+Para avaliar o efeito das alterações, será necessário comparar as configurações utilizando o mesmo sinal de referência e condições controladas.
+
 ## Overflows
 
 Durante a execução, observámos a ocorrência de overflows, representados pela letra `O` no terminal do GNU Radio.
@@ -277,7 +329,7 @@ Este problema pode estar associado a dois fatores:
 - Limitações na transferência de amostras entre o ADALM-Pluto e o computador através da interface USB 2.0.
 - Carga computacional associada ao processamento das amostras em tempo real.
 
-Considerando 16 bits para cada componente I e Q, uma frequência de amostragem de 20 MS/s corresponde a um débito de 80 MB/s, superior ao limite teórico de 60 MB/s da interface USB 2.0.
+Considerando a transferência de 16 bits por componente I e Q, uma frequência de amostragem de 20 MS/s corresponde a um débito de 80 MB/s, superior ao limite teórico de 60 MB/s da interface USB 2.0.
 
 Apesar de termos reduzido a frequência de impressão no terminal, continuámos a observar overflows durante a execução.
 
@@ -291,9 +343,11 @@ Alguns dos pontos que pretendemos explorar são:
 
 - Investigar possíveis soluções para reduzir os overflows.
 - Comparar os diferentes algoritmos de equalização em condições controladas.
-- Validar experimentalmente as modulações QPSK e 64-QAM.
-- Investigar as limitações associadas ao comprimento das tramas e à deteção de tramas consecutivas.
+- Validar experimentalmente a modulação 64-QAM.
+- Avaliar a receção de tramas longas e consecutivas em condições controladas.
 - Avaliar o PDR em função do SNR.
+
+O encaminhamento dinâmico das amostras permanece uma melhoria experimental, uma vez que o recetor atual já permite descodificar tramas de diferentes comprimentos.
 
 Atualmente, não conseguimos calcular o PDR, uma vez que não conhecemos o número total de tramas transmitidas pelo hotspot.
 
@@ -301,13 +355,15 @@ Atualmente, não conseguimos calcular o PDR, uma vez que não conhecemos o núme
 
 Foi possível adaptar o recetor desenvolvido nas semanas anteriores para a receção de sinais Wi-Fi pelo ar, demonstrando inicialmente a sua interoperabilidade com um dispositivo real através de tramas compatíveis com o formato OFDM legacy.
 
-A identificação de diferentes tipos de tramas MAC e a descodificação de tramas BPSK e 16-QAM permitiram verificar o funcionamento da cadeia de processamento.
+A identificação de diferentes tipos e comprimentos de tramas MAC e a descodificação de tramas BPSK, QPSK e 16-QAM permitiram verificar o funcionamento da cadeia de processamento.
+
+A receção de 64-QAM permanece por validar.
 
 O melhoramento do MAC Frame Counter permitiu automatizar a recolha de informações sobre as tramas recebidas e a exportação dos resultados para posterior análise.
 
 Apesar da ocorrência de overflows, conseguimos validar o funcionamento do recetor pelo ar.
 
-Numa próxima etapa, pretendemos otimizar o processamento e avaliar quantitativamente o desempenho do recetor, tendo em consideração as limitações identificadas no artigo e durante os testes experimentais.
+Numa próxima etapa, pretendemos avaliar quantitativamente o desempenho do recetor original e otimizado em condições controladas, tendo em consideração as limitações identificadas no artigo e durante os testes experimentais.
 
 ## Referência
 
