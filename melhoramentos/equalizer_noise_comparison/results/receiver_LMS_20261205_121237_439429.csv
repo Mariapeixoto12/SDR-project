@@ -1,0 +1,2 @@
+frame_number,elapsed_time_s,equalizer,snr_db,cfo_hz,abs_cfo_hz,encoding,modulation,coding_rate,data_rate_mbps,frame_type,frame_subtype,frame_length_bytes
+1,4.515,LMS,4.659333415843225,-2465.244491524108,2465.244491524108,0,BPSK,1/2,6,Data,Data,34
