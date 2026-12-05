@@ -127,52 +127,13 @@ class WEEK8_UPGRADED(gr.top_block, Qt.QWidget):
         self.sum_power.declare_sample_delay(0)
         self.sum_correlation = filter.fir_filter_ccf(1, [1.0] * nwin)
         self.sum_correlation.declare_sample_delay(0)
-        self.qtgui_vector_sink_f_0 = qtgui.vector_sink_f(
-            64,
-            0,
-            1,
-            'Subcarrier index',
-            'Magnitude',
-            'FFT Output - OFDM Subcarriers',
-            1, # Number of inputs
-            None # parent
-        )
-        self.qtgui_vector_sink_f_0.set_update_time(0.10)
-        self.qtgui_vector_sink_f_0.set_y_axis((-140), 10)
-        self.qtgui_vector_sink_f_0.enable_autoscale(True)
-        self.qtgui_vector_sink_f_0.enable_grid(False)
-        self.qtgui_vector_sink_f_0.set_x_axis_units("")
-        self.qtgui_vector_sink_f_0.set_y_axis_units("")
-        self.qtgui_vector_sink_f_0.set_ref_level(0)
-
-
-        labels = ['', '', '', '', '',
-            '', '', '', '', '']
-        widths = [1, 1, 1, 1, 1,
-            1, 1, 1, 1, 1]
-        colors = ["blue", "red", "green", "black", "cyan",
-            "magenta", "yellow", "dark red", "dark green", "dark blue"]
-        alphas = [1.0, 1.0, 1.0, 1.0, 1.0,
-            1.0, 1.0, 1.0, 1.0, 1.0]
-
-        for i in range(1):
-            if len(labels[i]) == 0:
-                self.qtgui_vector_sink_f_0.set_line_label(i, "Data {0}".format(i))
-            else:
-                self.qtgui_vector_sink_f_0.set_line_label(i, labels[i])
-            self.qtgui_vector_sink_f_0.set_line_width(i, widths[i])
-            self.qtgui_vector_sink_f_0.set_line_color(i, colors[i])
-            self.qtgui_vector_sink_f_0.set_line_alpha(i, alphas[i])
-
-        self._qtgui_vector_sink_f_0_win = sip.wrapinstance(self.qtgui_vector_sink_f_0.qwidget(), Qt.QWidget)
-        self.top_layout.addWidget(self._qtgui_vector_sink_f_0_win)
         self.normalize = blocks.divide_ff(1)
         self.multiply = blocks.multiply_vcc(1)
         self.magnitude = blocks.complex_to_mag(1)
         self.instant_power = blocks.complex_to_mag_squared(1)
-        self.iio_pluto_source_0 = iio.fmcomms2_source_fc32('ip:192.168.2.1' if 'ip:192.168.2.1' else iio.get_pluto_uri(), [True, True], 32768)
+        self.iio_pluto_source_0 = iio.fmcomms2_source_fc32('usb:1.5.5' if 'usb:1.5.5' else iio.get_pluto_uri(), [True, True], 32768)
         self.iio_pluto_source_0.set_len_tag_key('packet_len')
-        self.iio_pluto_source_0.set_frequency(2437000000)
+        self.iio_pluto_source_0.set_frequency(2412000000)
         self.iio_pluto_source_0.set_samplerate(samp_rate)
         self.iio_pluto_source_0.set_gain_mode(0, 'slow_attack')
         self.iio_pluto_source_0.set_gain(0, 64)
@@ -183,7 +144,7 @@ class WEEK8_UPGRADED(gr.top_block, Qt.QWidget):
         self.ieee802_11_sync_short_0 = ieee802_11.sync_short(0.8, 16, False, False)
         self.ieee802_11_sync_long_0 = ieee802_11.sync_long(320, False, False)
         self.ieee802_11_parse_mac_0 = ieee802_11.parse_mac(False, False)
-        self.ieee802_11_frame_equalizer_0 = ieee802_11.frame_equalizer(ieee802_11.LS, 2437000000, samp_rate, False, False)
+        self.ieee802_11_frame_equalizer_0 = ieee802_11.frame_equalizer(ieee802_11.LS, 2412000000, samp_rate, False, False)
         self.ieee802_11_decode_mac_0 = ieee802_11.decode_mac(False, False)
         self.fft_vxx_1 = fft.fft_vcc(64, True, window.rectangular(64), True, 1)
         self.epy_block_0 = epy_block_0.blk()
@@ -193,7 +154,6 @@ class WEEK8_UPGRADED(gr.top_block, Qt.QWidget):
         self.blocks_stream_to_vector_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, 64)
         self.blocks_multiply_const_xx_0 = blocks.multiply_const_cc(1+0j, 64)
         self.blocks_message_debug_0 = blocks.message_debug(True, gr.log_levels.info)
-        self.blocks_complex_to_mag_0 = blocks.complex_to_mag(64)
         self.avoid_zero = blocks.add_const_ff((1e-8))
 
 
@@ -204,13 +164,11 @@ class WEEK8_UPGRADED(gr.top_block, Qt.QWidget):
         self.msg_connect((self.ieee802_11_decode_mac_0, 'out'), (self.ieee802_11_parse_mac_0, 'in'))
         self.msg_connect((self.ieee802_11_parse_mac_0, 'out'), (self.blocks_message_debug_0, 'print'))
         self.connect((self.avoid_zero, 0), (self.normalize, 1))
-        self.connect((self.blocks_complex_to_mag_0, 0), (self.qtgui_vector_sink_f_0, 0))
         self.connect((self.blocks_multiply_const_xx_0, 0), (self.ieee802_11_frame_equalizer_0, 0))
         self.connect((self.blocks_stream_to_vector_0, 0), (self.fft_vxx_1, 0))
         self.connect((self.conjugate, 0), (self.multiply, 1))
         self.connect((self.delay_16, 0), (self.conjugate, 0))
         self.connect((self.delay_16_0, 0), (self.ieee802_11_sync_long_0, 1))
-        self.connect((self.fft_vxx_1, 0), (self.blocks_complex_to_mag_0, 0))
         self.connect((self.fft_vxx_1, 0), (self.blocks_multiply_const_xx_0, 0))
         self.connect((self.ieee802_11_frame_equalizer_0, 0), (self.ieee802_11_decode_mac_0, 0))
         self.connect((self.ieee802_11_sync_long_0, 0), (self.blocks_stream_to_vector_0, 0))
@@ -260,7 +218,7 @@ class WEEK8_UPGRADED(gr.top_block, Qt.QWidget):
         self.nwin = nwin
         self.sum_correlation.set_taps([1.0] * self.nwin)
         self.sum_power.set_taps([1.0] * self.nwin)
-A
+
 
 
 

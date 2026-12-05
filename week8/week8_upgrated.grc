@@ -102,7 +102,7 @@ blocks:
     bus_structure: null
     coordinate: [2792, 472.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: blocks_head_0
   id: blocks_head
   parameters:
@@ -457,7 +457,7 @@ blocks:
     bw: samp_rate
     comment: ''
     debug: 'False'
-    freq: '2437000000'
+    freq: '2412000000'
     log: 'False'
     maxoutbuf: '0'
     minoutbuf: '0'
@@ -534,7 +534,7 @@ blocks:
     filter: ''
     filter_source: '''Auto'''
     fpass: '0'
-    frequency: '2437000000'
+    frequency: '2412000000'
     fstop: '0'
     gain1: '''slow_attack'''
     len_tag_key: packet_len
@@ -545,7 +545,7 @@ blocks:
     rfdc: 'True'
     samplerate: samp_rate
     type: fc32
-    uri: ip:192.168.2.1
+    uri: usb:1.5.5
   states:
     bus_sink: false
     bus_source: false
@@ -916,7 +916,7 @@ blocks:
     bus_structure: null
     coordinate: [2984, 424.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: sum_correlation
   id: fir_filter_xxx
   parameters:
