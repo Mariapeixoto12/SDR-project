@@ -1,73 +1,73 @@
 
-# IEEE 802.11 OFDM Receiver
+# Recetor OFDM IEEE 802.11
 
-### GNU Radio and ADALM-Pluto
+### GNU Radio e ADALM-Pluto
 
-## Project Overview
+## Enquadramento do Projeto
 
-This project focuses on the development and experimental evaluation of an IEEE 802.11 OFDM receiver using GNU Radio and Software Defined Radio (SDR).
+Este projeto centra-se no desenvolvimento e na avaliação experimental de um recetor OFDM IEEE 802.11, utilizando GNU Radio e Software Defined Radio (SDR).
 
-The receiver was progressively developed throughout eight weekly stages, covering frame detection, synchronization, OFDM demodulation, channel equalization and MAC frame decoding.
+O recetor foi desenvolvido progressivamente ao longo de oito semanas, abrangendo a deteção de tramas, a sincronização, a desmodulação OFDM, a equalização do canal e a descodificação de tramas MAC.
 
-The implementation was subsequently extended to support over-the-air Wi-Fi reception using the ADALM-Pluto, together with additional receiver enhancements and automated experimental data analysis.
+Posteriormente, o recetor foi adaptado para permitir a receção de sinais Wi-Fi pelo ar, utilizando o ADALM-Pluto. Foram ainda desenvolvidos e avaliados diversos melhoramentos, bem como mecanismos de recolha e análise automática de resultados experimentais.
 
-## Final Receiver
+## Recetor Final
 
-The final implementation combines the receiver developed throughout the weekly stages with the selected enhancements.
+A versão final reúne a implementação desenvolvida ao longo das oito semanas e os melhoramentos selecionados.
 
-**[Access the Final Receiver](final_version/)**
+**[Aceder à versão final do recetor](final_version/)**
 
-- [GNU Radio Flowgraph](final_version/week8_final_pluto.grc)
-- [Receiver Documentation](final_version/README.md)
-- [Experimental Results](final_version/RESULTS.md)
+- [Circuito GNU Radio](final_version/week8_final_pluto.grc)
+- [Documentação do recetor](final_version/README.md)
+- [Resultados experimentais](final_version/RESULTS.md)
 
-## Weekly Development
+## Desenvolvimento Semanal
 
-| Week | Development Stage | Documentation |
+| Semana | Etapa de desenvolvimento | Documentação |
 |---|---|---|
-| Week 1 | Frame Detection and Autocorrelation | [Access](week1/) |
-| Week 2 | Short Preamble Synchronization | [Access](week2/) |
-| Week 3 | Long Preamble Synchronization | [Access](week3/) |
-| Week 4 | OFDM Demodulation and FFT | [Access](week4/) |
-| Week 5 | Channel Equalization | [Access](week5/) |
-| Week 6 | SIGNAL Field Processing | [Access](week6/) |
-| Week 7 | MAC Frame Decoding | [Access](week7/) |
-| Week 8 | ADALM-Pluto Interoperability | [Access](week8/) |
+| Semana 1 | Deteção de tramas e autocorrelação | [Aceder](week1/) |
+| Semana 2 | Sincronização do preâmbulo curto | [Aceder](week2/) |
+| Semana 3 | Sincronização do preâmbulo longo | [Aceder](week3/) |
+| Semana 4 | Desmodulação OFDM e FFT | [Aceder](week4/) |
+| Semana 5 | Equalização do canal | [Aceder](week5/) |
+| Semana 6 | Processamento do campo SIGNAL | [Aceder](week6/) |
+| Semana 7 | Descodificação de tramas MAC | [Aceder](week7/) |
+| Semana 8 | Interoperabilidade com o ADALM-Pluto | [Aceder](week8/) |
 
-## Receiver Enhancements
+## Melhoramentos do Recetor
 
-| Enhancement | Documentation |
+| Melhoramento | Documentação |
 |---|---|
-| Controlled Frame Generation and Synchronization Reliability | [Access](melhoramentos/frame_size_modulation/) |
-| Channel Equalization Performance | [Access](melhoramentos/equalizer_analysis/) |
-| Adaptive Frame Length Processing | [Access](melhoramentos/dynamic_frame/) |
-| Runtime Equalizer Selection | [Access](melhoramentos/interactive_receiver/) |
+| Geração controlada de tramas e melhoria da sincronização | [Aceder](melhoramentos/frame_size_modulation/) |
+| Avaliação do desempenho dos equalizadores | [Aceder](melhoramentos/equalizer_analysis/) |
+| Adaptação do limite de encaminhamento de amostras | [Aceder](melhoramentos/dynamic_frame/) |
+| Seleção do equalizador durante a execução | [Aceder](melhoramentos/interactive_receiver/) |
 
-## Running the Receiver
+## Execução do Recetor
 
-### ADALM-Pluto Connection
+### Ligação ao ADALM-Pluto
 
-Both IP and USB connections were investigated during development. As the IP connection did not work as expected in our experimental setup, the USB connection was selected.
+Durante o desenvolvimento do projeto, foram testadas ligações através de IP e USB. Uma vez que a ligação por IP não apresentou o funcionamento esperado, optámos pela ligação através de USB.
 
-To identify the ADALM-Pluto URI, run the following command in the Radioconda Prompt:
+Para identificar o URI do ADALM-Pluto, executar no Radioconda Prompt:
 
 ```bash
 iio_info -s
 ```
 
-Insert the corresponding USB address (`usb:x.x.x`) into the `IIO context URI` field of the PlutoSDR Source block.
+Introduzir o endereço USB correspondente (`usb:x.x.x`) no campo `IIO context URI` do bloco PlutoSDR Source.
 
-### Wi-Fi Configuration
+### Configuração da rede Wi-Fi
 
-To identify the Wi-Fi network configuration, run:
+Para consultar a configuração da rede Wi-Fi, executar:
 
 ```powershell
 netsh wlan show interfaces
 ```
 
-Identify the Wi-Fi channel and select the corresponding center frequency.
+Identificar o canal utilizado e selecionar a frequência central correspondente, de acordo com a tabela seguinte, relativa à banda de 2,4 GHz.
 
-| Wi-Fi Channel | Frequency (MHz) | Frequency (Hz) |
+| Canal Wi-Fi | Frequência (MHz) | Frequência (Hz) |
 |---:|---:|---:|
 | 1 | 2412 | 2412000000 |
 | 2 | 2417 | 2417000000 |
@@ -83,28 +83,28 @@ Identify the Wi-Fi channel and select the corresponding center frequency.
 | 12 | 2467 | 2467000000 |
 | 13 | 2472 | 2472000000 |
 
-Update the corresponding frequency in both GNU Radio blocks:
+Atualizar a frequência nos seguintes blocos do GNU Radio:
 
 - **PlutoSDR Source:** LO Frequency.
 - **WiFi Frame Equalizer:** Frequency.
 
-### Generating Results and Plots
+### Geração de resultados e gráficos
 
-From the project root directory, execute:
+A partir da pasta principal do projeto, executar:
 
 ```bash
-python final_version/analyze_results.py
+python week8/optimized/analyze_results.py
 ```
 
-If the required libraries are missing, install them using:
+Caso as bibliotecas necessárias não estejam instaladas, executar:
 
 ```bash
 python -m pip install pandas matplotlib
 ```
 
-## References
+## Referências
 
-- B. Bloessl, M. Segata, C. Sommer and F. Dressler, [An IEEE 802.11a/g/p OFDM Receiver for GNU Radio](https://doi.org/10.1145/2491246.2491248), 2013.
+- B. Bloessl, M. Segata, C. Sommer e F. Dressler, [An IEEE 802.11a/g/p OFDM Receiver for GNU Radio](https://doi.org/10.1145/2491246.2491248), 2013.
 - [GNU Radio](https://www.gnuradio.org/)
 - [gr-ieee802-11](https://github.com/bastibl/gr-ieee802-11)
 - [ADALM-Pluto](https://www.analog.com/en/resources/evaluation-hardware-and-software/evaluation-boards-kits/adalm-pluto.html)
