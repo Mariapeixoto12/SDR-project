@@ -742,7 +742,7 @@ blocks:
     bw: samp_rate
     comment: ''
     debug: 'False'
-    freq: '2412000000'
+    freq: '2437000000'
     log: 'False'
     maxoutbuf: '0'
     minoutbuf: '0'
@@ -819,7 +819,7 @@ blocks:
     filter: ''
     filter_source: '''Auto'''
     fpass: '0'
-    frequency: '2412000000'
+    frequency: '2437000000'
     fstop: '0'
     gain1: '''slow_attack'''
     len_tag_key: packet_len
