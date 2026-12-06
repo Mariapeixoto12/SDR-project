@@ -549,7 +549,7 @@ blocks:
     rfdc: 'True'
     samplerate: samp_rate
     type: fc32
-    uri: usb:1.5.5
+    uri: ''
   states:
     bus_sink: false
     bus_source: false
@@ -761,6 +761,27 @@ blocks:
     rotation: 0
     state: enabled
 
+- name: wireshark_udp
+  id: network_socket_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Ativar para o UDP Listener do Wireshark.
+    host: 127.0.0.1
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mtu: '10000'
+    port: '5555'
+    tcp_no_delay: 'False'
+    type: UDP_CLIENT
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1768, 632.0]
+    rotation: 180
+    state: disabled
+
 connections:
 - [avoid_zero, '0', normalize, '1']
 - [blocks_delay_0, '0', blocks_multiply_xx_0, '1']
@@ -772,6 +793,7 @@ connections:
 - [delay_16_0, '0', ieee802_11_sync_long_0, '1']
 - [fft_vxx_1, '0', ieee802_11_frame_equalizer_0, '0']
 - [ieee802_11_decode_mac_0, out, epy_block_0, frame]
+- [ieee802_11_decode_mac_0, out, wireshark_udp, pdus]
 - [ieee802_11_frame_equalizer_0, '0', ieee802_11_decode_mac_0, '0']
 - [ieee802_11_sync_long_0, '0', blocks_stream_to_vector_0, '0']
 - [ieee802_11_sync_short_0, '0', delay_16_0, '0']

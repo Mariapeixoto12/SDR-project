@@ -20,12 +20,13 @@ A versão final reúne a implementação desenvolvida ao longo das oito semanas 
 - [Circuito GNU Radio](final_version/week8_final_pluto.grc)
 - [Implementação e configuração](https://github.com/Mariapeixoto12/SDR-project/wiki/Final-Receiver-Implementation)
 - [Resultados experimentais](https://github.com/Mariapeixoto12/SDR-project/wiki/Final-Receiver-Results)
+- [Comparação com ficheiro e captura em direto no Wireshark](week8/comparacao/README.md)
 
 ## Desenvolvimento Semanal
 
 | Semana | Etapa de desenvolvimento | Código-fonte | Documentação |
 |---|---|---|---|
-| Semana 1 | Deteção de tramas e autocorrelação | [Código](week1/) | [Wiki 1](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-1---Frame-Detection) |
+| Semana 1 | Deteção de tramas e autocorrelação | [Código](week1/) | [Wiki 1](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-1-%E2%80%90-Frame-Detection) |
 | Semana 2 | Sincronização do preâmbulo curto | [Código](week2/) | [Wiki 2](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-2) |
 | Semana 3 | Sincronização do preâmbulo longo | [Código](week3/) | [Wiki 3](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-3) |
 | Semana 4 | Desmodulação OFDM e FFT | [Código](week4/) | [Wiki 4](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-4) |
@@ -34,6 +35,8 @@ A versão final reúne a implementação desenvolvida ao longo das oito semanas 
 | Semana 7 | Descodificação de tramas MAC | [Código](week7/) | [Wiki 7](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-7) |
 | Semana 8 | Interoperabilidade com o ADALM-Pluto | [Código](week8/) | [Wiki 8](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-8) |
 
+Nas Weeks 1 a 4 usámos a gravação fornecida na aula, `Sample1_20MHz_Channel36.bin`. Para repetir esses ensaios, colocar o ficheiro em `recordings/` na raiz do projeto e executar cada circuito ou Python a partir da pasta da respetiva semana. A referência usada nas Weeks 5 e 6 está incluída em [week5/](week5/).
+
 ## Melhoramentos do Recetor
 
 | Melhoramento | Código-fonte | Documentação |
@@ -41,6 +44,7 @@ A versão final reúne a implementação desenvolvida ao longo das oito semanas 
 | Controlled Frame Generation and Synchronization Reliability | [Código](enhancements/frame_generation_sync/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Controlled-Frame-Generation-and-Synchronization-Reliability) |
 | Channel Equalization Performance | [Código](enhancements/equalizer_performance/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Channel-Equalization-Performance) |
 | Adaptive Frame Length Processing - Experimental Study | [Código](enhancements/adaptive_frame_length/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Adaptive-Frame-Length-Processing) |
+| PDR em função do SNR | [Circuito e gravações](enhancements/pdr_analysis/) | [Medições e gráficos](enhancements/pdr_analysis/README.md) |
 | Runtime Equalizer Selection | [Código](enhancements/interactive_receiver/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Runtime-Equalizer-Selection) |
 
 ## Execução do Recetor
@@ -126,4 +130,3 @@ Toda a fundamentação teórica, implementação e avaliação experimental enco
 - [GNU Radio](https://www.gnuradio.org/)
 - [gr-ieee802-11](https://github.com/bastibl/gr-ieee802-11)
 - [ADALM-Pluto](https://www.analog.com/en/resources/evaluation-hardware-and-software/evaluation-boards-kits/adalm-pluto.html)
-- [Referências bibliográficas completas](https://github.com/Mariapeixoto12/SDR-project/wiki/References)

@@ -148,7 +148,7 @@ class week8_final_pluto(gr.top_block, Qt.QWidget):
         self.multiply = blocks.multiply_vcc(1)
         self.magnitude = blocks.complex_to_mag(1)
         self.instant_power = blocks.complex_to_mag_squared(1)
-        self.iio_pluto_source_0 = iio.fmcomms2_source_fc32('usb:1.5.5' if 'usb:1.5.5' else iio.get_pluto_uri(), [True, True], 262144)
+        self.iio_pluto_source_0 = iio.fmcomms2_source_fc32('' if '' else iio.get_pluto_uri(), [True, True], 262144)
         self.iio_pluto_source_0.set_len_tag_key('packet_len')
         self.iio_pluto_source_0.set_frequency(2437000000)
         self.iio_pluto_source_0.set_samplerate(samp_rate)

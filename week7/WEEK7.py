@@ -260,7 +260,7 @@ class WEEK7(gr.top_block, Qt.QWidget):
         self.ieee802_11_parse_mac_0 = ieee802_11.parse_mac(False, False)
         self.ieee802_11_frame_equalizer_0 = ieee802_11.frame_equalizer(ieee802_11.LS, 5.89e9, 10e6, False, False)
         self.ieee802_11_decode_mac_0 = ieee802_11.decode_mac(False, False)
-        self.file_source = blocks.file_source(gr.sizeof_gr_complex*1, 'C:\\Users\\Maria\\Desktop\\MESTRADO\\SDR\\week5\\week5_referencia.bin', False, 0, 0)
+        self.file_source = blocks.file_source(gr.sizeof_gr_complex*1, '../week5/week5_referencia.bin', False, 0, 0)
         self.file_source.set_begin_tag(pmt.PMT_NIL)
         self.fft_vxx_1 = fft.fft_vcc(64, True, window.rectangular(64), True, 1)
         self.digital_ofdm_serializer_vcc_0 = digital.ofdm_serializer_vcc(64, (tuple(k for k in range(-26, 27) if k not in (-21, -7, 0, 7, 21)),), '', "", 0, "", True)

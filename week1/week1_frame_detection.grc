@@ -129,7 +129,7 @@ blocks:
     alias: ''
     begin_tag: pmt.PMT_NIL
     comment: Excerto do Sample1, repetido; offset e length em amostras complexas
-    file: recordings/Sample1_20MHz_Channel36.bin
+    file: ../recordings/Sample1_20MHz_Channel36.bin
     length: '900'
     maxoutbuf: '0'
     minoutbuf: '0'

@@ -390,7 +390,7 @@ blocks:
     alias: ''
     begin_tag: pmt.PMT_NIL
     comment: Amostras complexas do loopback, captadas antes do canal simulado
-    file: C:\Users\Maria\Desktop\MESTRADO\SDR\week5\week5_referencia.bin
+    file: ../week5/week5_referencia.bin
     length: '0'
     maxoutbuf: '0'
     minoutbuf: '0'

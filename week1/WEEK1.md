@@ -56,9 +56,9 @@ No diagrama, o ramo de autocorrelação é formado pelo atraso de 16 amostras, c
 
 Foi analisado um excerto da gravação `Sample1_20MHz_Channel36.bin`, incluída no arquivo disponibilizado. O ficheiro foi interpretado como I/Q complexo, com dois valores `float32` little-endian por amostra. Esta interpretação é compatível com os dados observados, mas não havia metadados no arquivo para a confirmar. A taxa de 20 MS/s é indicada pelo nome da gravação.
 
-Para comparar as janelas nas mesmas condições, usaram-se as amostras 1 247 600 a 1 248 499 (45 µs), com atraso de 16 amostras e `NWin` igual a 16, 48 e 96. O programa [compare_windows.py](experiments/compare_windows.py) calcula a mesma expressão do flowgraph e produz o gráfico abaixo. A linha de 0,75 é apenas uma referência visual, não um limiar validado de deteção.
+Para comparar as janelas nas mesmas condições, usaram-se as amostras 1 247 600 a 1 248 499 (45 µs), com atraso de 16 amostras e `NWin` igual a 16, 48 e 96. O programa [compare_windows.py](../experiments/compare_windows.py) calcula a mesma expressão do flowgraph e produz o gráfico abaixo. A linha de 0,75 é apenas uma referência visual, não um limiar validado de deteção.
 
-![Potência e comparação de NWin](experiments/compare_windows.png)
+![Potência e comparação de NWin](../experiments/compare_windows.png)
 
 | NWin | Duração da janela | Maior sequência acima de 0,75 neste excerto | Máximo neste excerto |
 |---:|---:|---:|---:|
@@ -68,7 +68,7 @@ Para comparar as janelas nas mesmas condições, usaram-se as amostras 1 247 600
 
 Neste excerto vê-se um aumento da potência seguido de um patamar de correlação próximo de 1. A janela de 16 apresenta maiores oscilações fora do patamar; as janelas maiores suavizam a curva e a subida torna-se mais lenta. Os valores podem ultrapassar 1, sobretudo nas transições, porque o denominador usa a potência do sinal atual; não representam probabilidades. O patamar é compatível com uma sequência repetitiva como a de treino curta, mas não prova, isoladamente, a identidade ou descodificação de uma trama Wi-Fi. É um exemplo selecionado, não uma avaliação da taxa de deteção ou de falsos positivos.
 
-O flowgraph foi compilado com GNU Radio 3.10.12. A seleção e a reprodução da gravação estão descritas no [README](README.md).
+O flowgraph foi compilado com GNU Radio 3.10.12. A seleção e a reprodução da gravação estão descritas no [README](../README.md).
 
 ## Referências
 

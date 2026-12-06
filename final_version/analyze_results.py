@@ -1,6 +1,7 @@
 
 import pandas as pd
 import matplotlib.pyplot as plt
+from datetime import datetime
 from pathlib import Path
 import argparse
 
@@ -37,11 +38,15 @@ else:
             "No receiver CSV files found."
         )
 
-    # Select the most recent CSV
-    csv_file = max(
-        csv_files,
-        key=lambda file: file.stat().st_mtime
-    )
+    def capture_time(file):
+        # The receiver records the capture timestamp in the filename.
+        timestamp = "_".join(file.stem.rsplit("_", 3)[-3:])
+        try:
+            return datetime.strptime(timestamp, "%Y%m%d_%H%M%S_%f")
+        except ValueError:
+            return datetime.fromtimestamp(file.stat().st_mtime)
+
+    csv_file = max(csv_files, key=capture_time)
 
 print(f"\nAnalyzing: {csv_file.name}")
 

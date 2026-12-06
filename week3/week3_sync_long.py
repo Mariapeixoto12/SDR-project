@@ -132,7 +132,7 @@ class week3_sync_long(gr.top_block, Qt.QWidget):
         self.instant_power = blocks.complex_to_mag_squared(1)
         self.ieee802_11_sync_short_0 = ieee802_11.sync_short(1.0, 16, False, False)
         self.ieee802_11_sync_long_0 = ieee802_11.sync_long(160, False, False)
-        self.file_source = blocks.file_source(gr.sizeof_gr_complex*1, 'C:\\Users\\Maria\\Desktop\\MESTRADO\\SDR\\Sample1_20MHz_Channel36.bin', False, 1247600, 1800)
+        self.file_source = blocks.file_source(gr.sizeof_gr_complex*1, '../recordings/Sample1_20MHz_Channel36.bin', False, 1247600, 1800)
         self.file_source.set_begin_tag(pmt.PMT_NIL)
         self.delay_16_0 = blocks.delay(gr.sizeof_gr_complex*1, 160)
         self.delay_16 = blocks.delay(gr.sizeof_gr_complex*1, 16)
@@ -141,7 +141,7 @@ class week3_sync_long(gr.top_block, Qt.QWidget):
         self.blocks_tag_debug_0_0.set_display(True)
         self.blocks_tag_debug_0 = blocks.tag_debug(gr.sizeof_gr_complex*1, "Sync Short", "")
         self.blocks_tag_debug_0.set_display(True)
-        self.blocks_file_sink_0 = blocks.file_sink(gr.sizeof_gr_complex*1, 'C:\\Users\\Maria\\Desktop\\MESTRADO\\SDR\\output_160.bin', False)
+        self.blocks_file_sink_0 = blocks.file_sink(gr.sizeof_gr_complex*1, '../recordings/output_160.bin', False)
         self.blocks_file_sink_0.set_unbuffered(False)
         self.avoid_zero = blocks.add_const_ff((1e-8))
 

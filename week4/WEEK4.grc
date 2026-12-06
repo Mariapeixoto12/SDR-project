@@ -110,7 +110,7 @@ blocks:
     alias: ''
     append: 'False'
     comment: ''
-    file: C:\Users\Maria\Desktop\MESTRADO\SDR\output_160.bin
+    file: ../recordings/output_160.bin
     type: complex
     unbuffered: 'False'
     vlen: '1'
@@ -128,7 +128,7 @@ blocks:
     alias: ''
     append: 'False'
     comment: ''
-    file: C:\Users\Maria\Desktop\MESTRADO\SDR\week4_fft_output.bin
+    file: ../recordings/week4_fft_output.bin
     type: complex
     unbuffered: 'False'
     vlen: '64'
@@ -278,7 +278,7 @@ blocks:
     alias: ''
     begin_tag: pmt.PMT_NIL
     comment: Excerto do Sample1; offset e length em amostras complexas
-    file: C:\Users\Maria\Desktop\MESTRADO\SDR\Sample1_20MHz_Channel36.bin
+    file: ../recordings/Sample1_20MHz_Channel36.bin
     length: '1800'
     maxoutbuf: '0'
     minoutbuf: '0'

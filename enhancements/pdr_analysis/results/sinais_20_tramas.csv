@@ -1,0 +1,5 @@
+ficheiro,tramas_enviadas,potencia_sinal
+bpsk_100bytes_20.bin,20,0.990711812
+qpsk_100bytes_20.bin,20,0.994297264
+16qam_100bytes_20.bin,20,1.000515089
+64qam_100bytes_20.bin,20,0.986888735
