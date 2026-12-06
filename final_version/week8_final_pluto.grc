@@ -231,7 +231,7 @@ blocks:
     affinity: ''
     alias: ''
     comment: ''
-    delay: '320'
+    delay: '240'
     maxoutbuf: '0'
     minoutbuf: '0'
     num_ports: '1'
@@ -499,7 +499,7 @@ blocks:
     log: 'False'
     maxoutbuf: '0'
     minoutbuf: '0'
-    sync_length: '320'
+    sync_length: '240'
   states:
     bus_sink: false
     bus_source: false
@@ -549,7 +549,7 @@ blocks:
     rfdc: 'True'
     samplerate: samp_rate
     type: fc32
-    uri: usb:1.5.5
+    uri: usb:1.6.5
   states:
     bus_sink: false
     bus_source: false
