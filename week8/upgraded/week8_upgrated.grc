@@ -457,7 +457,7 @@ blocks:
     bw: samp_rate
     comment: ''
     debug: 'False'
-    freq: '2412000000'
+    freq: '2437000000'
     log: 'False'
     maxoutbuf: '0'
     minoutbuf: '0'
@@ -534,7 +534,7 @@ blocks:
     filter: ''
     filter_source: '''Auto'''
     fpass: '0'
-    frequency: '2412000000'
+    frequency: '2437000000'
     fstop: '0'
     gain1: '''slow_attack'''
     len_tag_key: packet_len
@@ -545,7 +545,7 @@ blocks:
     rfdc: 'True'
     samplerate: samp_rate
     type: fc32
-    uri: usb:1.5.5
+    uri: usb:1.4.5
   states:
     bus_sink: false
     bus_source: false
@@ -970,7 +970,7 @@ blocks:
     alpha7: '1.0'
     alpha8: '1.0'
     alpha9: '1.0'
-    autoscale: 'True'
+    autoscale: 'False'
     axislabels: 'True'
     color1: blue
     color10: dark blue
@@ -1025,7 +1025,7 @@ blocks:
     style9: '1'
     tr_chan: '0'
     tr_delay: 3e-6
-    tr_level: '0.7'
+    tr_level: '0.8'
     tr_mode: qtgui.TRIG_MODE_FREE
     tr_slope: qtgui.TRIG_SLOPE_POS
     tr_tag: '""'

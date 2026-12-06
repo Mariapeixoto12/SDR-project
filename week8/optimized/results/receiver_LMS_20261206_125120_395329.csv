@@ -1,0 +1,2 @@
+frame_number,elapsed_time_s,equalizer,snr_db,cfo_hz,abs_cfo_hz,encoding,modulation,coding_rate,data_rate_mbps,frame_type,frame_subtype,frame_length_bytes
+1,0.344,LMS,18.96266359211474,6269.422375633736,6269.422375633736,4,16-QAM,1/2,24,Control,ACK,10
