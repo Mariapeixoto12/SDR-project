@@ -49,7 +49,7 @@ blocks:
   id: variable
   parameters:
     comment: Amostras por segundo reproduzidas no computador
-    value: '1000000'
+    value: '100000'
   states:
     bus_sink: false
     bus_source: false
@@ -193,7 +193,7 @@ blocks:
     bus_structure: null
     coordinate: [1032, 432.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: blocks_moving_average_xx_0_0
   id: blocks_moving_average_xx
   parameters:
@@ -211,9 +211,9 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [792, 536.0]
+    coordinate: [760, 736.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: blocks_multiply_const_xx_0
   id: blocks_multiply_const_xx
   parameters:
@@ -598,7 +598,7 @@ blocks:
     affinity: ''
     alias: ''
     comment: ''
-    equalizer: '"LMS"'
+    equalizer: '"LS"'
     maxoutbuf: '0'
     minoutbuf: '0'
     report_interval: '5'
@@ -618,78 +618,103 @@ blocks:
       \ Bastian Bloessl\n# SPDX-License-Identifier: GPL-3.0-or-later\n\nimport numpy\
       \ as np\nfrom gnuradio import gr\nimport pmt\n\n\nclass blk(gr.basic_block):\n\
       \n    def __init__(\n        self,\n        threshold=0.8,\n        min_plateau=16,\n\
-      \        min_gap=480,\n        max_samples=43200\n    ):\n\n        gr.basic_block.__init__(\n\
-      \            self,\n            name=\"Custom Sync Short\",\n            in_sig=[\n\
+      \        min_gap=480,\n        max_samples=43200,\n        dynamic_enabled=True,\n\
+      \        safety_margin=400\n    ):\n\n        gr.basic_block.__init__(\n   \
+      \         self,\n            name=\"Custom Sync Short\",\n            in_sig=[\n\
       \                np.complex64,\n                np.complex64,\n            \
       \    np.float32\n            ],\n            out_sig=[np.complex64]\n      \
       \  )\n\n        self.threshold = threshold\n        self.min_plateau = min_plateau\n\
-      \        self.min_gap = min_gap\n        self.max_samples = max_samples\n\n\
-      \        self.set_tag_propagation_policy(\n            gr.TPP_DONT\n       \
-      \ )\n\n        # Feedback message input\n        self.message_port_register_in(\n\
-      \            pmt.intern(\"frame_info\")\n        )\n\n        self.set_msg_handler(\n\
-      \            pmt.intern(\"frame_info\"),\n            self.handle_frame_info\n\
-      \        )\n\n        self.reset_statistics()\n\n    def reset_statistics(self):\n\
-      \n        # Synchronization state\n        self.state = \"SEARCH\"\n       \
-      \ self.plateau = 0\n        self.copied = 0\n        self.freq_offset = 0.0\n\
-      \n        # Sample counters\n        self.input_samples = 0\n        self.forwarded_samples\
-      \ = 0\n        self.discarded_samples = 0\n\n        # Detection counters\n\
-      \        self.frame_detections = 0\n        self.back_to_back_detections = 0\n\
-      \        self.max_samples_reached = 0\n\n        # Feedback counters\n     \
-      \   self.feedback_received = 0\n        self.invalid_feedback = 0\n\n    def\
-      \ start(self):\n\n        self.reset_statistics()\n\n        return True\n\n\
-      \    def forecast(self, noutput_items, ninputs):\n\n        return [1] * ninputs\n\
-      \n    # ------------------------------------------\n    # Receive frame length\
-      \ feedback\n    # ------------------------------------------\n\n    def handle_frame_info(self,\
-      \ msg):\n\n        if not pmt.is_dict(msg):\n\n            self.invalid_feedback\
-      \ += 1\n            return\n\n        try:\n\n            frame_bytes = int(\n\
-      \                pmt.to_python(\n                    pmt.dict_ref(\n       \
-      \                 msg,\n                        pmt.intern(\"frame_bytes\"),\n\
-      \                        pmt.PMT_NIL\n                    )\n              \
-      \  )\n            )\n\n            encoding = int(\n                pmt.to_python(\n\
-      \                    pmt.dict_ref(\n                        msg,\n         \
-      \               pmt.intern(\"encoding\"),\n                        pmt.PMT_NIL\n\
-      \                    )\n                )\n            )\n\n            total_samples\
+      \        self.min_gap = min_gap\n        self.max_samples = max_samples\n  \
+      \      self.dynamic_enabled = dynamic_enabled\n        self.safety_margin =\
+      \ safety_margin\n\n        self.set_tag_propagation_policy(gr.TPP_DONT)\n\n\
+      \        self.message_port_register_in(\n            pmt.intern(\"frame_info\"\
+      )\n        )\n\n        self.set_msg_handler(\n            pmt.intern(\"frame_info\"\
+      ),\n            self.handle_frame_info\n        )\n\n        self.reset_statistics()\n\
+      \n    def reset_statistics(self):\n\n        self.state = \"SEARCH\"\n     \
+      \   self.plateau = 0\n        self.copied = 0\n        self.freq_offset = 0.0\n\
+      \n        # Dynamic frame length\n        self.current_frame_limit = self.max_samples\n\
+      \        self.learned_length = None\n        self.learned_signature = None\n\
+      \        self.dynamic_suspended = False\n\n        # Sample counters\n     \
+      \   self.input_samples = 0\n        self.forwarded_samples = 0\n        self.discarded_samples\
+      \ = 0\n\n        # Detection counters\n        self.frame_detections = 0\n \
+      \       self.back_to_back_detections = 0\n        self.max_samples_reached =\
+      \ 0\n\n        # Dynamic length counters\n        self.dynamic_frames = 0\n\
+      \        self.dynamic_stops = 0\n\n        # Feedback counters\n        self.feedback_received\
+      \ = 0\n        self.invalid_feedback = 0\n        self.length_mismatches = 0\n\
+      \n    def start(self):\n\n        self.reset_statistics()\n\n        print(\n\
+      \            \"\\n===== CUSTOM SYNC SHORT STARTED =====\\n\"\n            f\"\
+      Dynamic Enabled: {self.dynamic_enabled}\\n\"\n            f\"Safety Margin:\
+      \ {self.safety_margin}\\n\"\n            f\"Maximum Samples: {self.max_samples}\\\
+      n\"\n            \"Mode: Controlled homogeneous frames\\n\",\n            flush=True\n\
+      \        )\n\n        return True\n\n    def forecast(self, noutput_items, ninputs):\n\
+      \n        return [1] * ninputs\n\n    # ------------------------------------------\n\
+      \    # Receive frame length feedback\n    # ------------------------------------------\n\
+      \n    def handle_frame_info(self, msg):\n\n        if not pmt.is_dict(msg):\n\
+      \n            self.invalid_feedback += 1\n            return\n\n        try:\n\
+      \n            frame_bytes = int(\n                pmt.to_python(\n         \
+      \           pmt.dict_ref(\n                        msg,\n                  \
+      \      pmt.intern(\"frame_bytes\"),\n                        pmt.PMT_NIL\n \
+      \                   )\n                )\n            )\n\n            encoding\
       \ = int(\n                pmt.to_python(\n                    pmt.dict_ref(\n\
-      \                        msg,\n                        pmt.intern(\"total_samples\"\
+      \                        msg,\n                        pmt.intern(\"encoding\"\
       ),\n                        pmt.PMT_NIL\n                    )\n           \
-      \     )\n            )\n\n            equalizer_offset = int(\n            \
-      \    pmt.to_python(\n                    pmt.dict_ref(\n                   \
-      \     msg,\n                        pmt.intern(\"equalizer_offset\"),\n    \
-      \                    pmt.PMT_NIL\n                    )\n                )\n\
-      \            )\n\n        except (TypeError, ValueError, RuntimeError):\n\n\
-      \            self.invalid_feedback += 1\n            return\n\n        if (\n\
-      \            not 0 <= frame_bytes <= 4095\n            or not 0 <= encoding\
-      \ <= 7\n            or total_samples <= 0\n        ):\n\n            self.invalid_feedback\
-      \ += 1\n            return\n\n        self.feedback_received += 1\n\n      \
-      \  # Diagnostic comparison only\n        sample_difference = (\n           \
-      \ self.copied - total_samples\n        )\n\n        print(\n            \"\\\
-      n===== FRAME LENGTH FEEDBACK =====\\n\"\n\n            f\"Feedback Number: \"\
-      \n            f\"{self.feedback_received}\\n\"\n\n            f\"Frame Bytes:\
-      \ \"\n            f\"{frame_bytes}\\n\"\n\n            f\"Encoding: \"\n   \
-      \         f\"{encoding}\\n\"\n\n            f\"Expected PPDU Samples: \"\n \
-      \           f\"{total_samples}\\n\"\n\n            f\"Equalizer Offset: \"\n\
-      \            f\"{equalizer_offset}\\n\"\n\n            f\"Current Sync Short\
-      \ State: \"\n            f\"{self.state}\\n\"\n\n            f\"Current Detection\
-      \ Number: \"\n            f\"{self.frame_detections}\\n\"\n\n            f\"\
-      Current Copied Samples: \"\n            f\"{self.copied}\\n\"\n\n          \
-      \  f\"Total Input Samples: \"\n            f\"{self.input_samples}\\n\"\n\n\
-      \            f\"Total Forwarded Samples: \"\n            f\"{self.forwarded_samples}\\\
-      n\"\n\n            f\"Unassociated Sample Difference: \"\n            f\"{sample_difference}\\\
-      n\"\n\n            \"Feedback Mode: Monitoring Only\\n\",\n\n            flush=True\n\
-      \        )\n\n        # IMPORTANT:\n        # Feedback is not yet associated\
-      \ with\n        # a specific Sync Short detection.\n        #\n        # Do\
-      \ not change max_samples here.\n\n    # ------------------------------------------\n\
+      \     )\n            )\n\n            total_samples = int(\n               \
+      \ pmt.to_python(\n                    pmt.dict_ref(\n                      \
+      \  msg,\n                        pmt.intern(\"total_samples\"),\n          \
+      \              pmt.PMT_NIL\n                    )\n                )\n     \
+      \       )\n\n            equalizer_offset = int(\n                pmt.to_python(\n\
+      \                    pmt.dict_ref(\n                        msg,\n         \
+      \               pmt.intern(\"equalizer_offset\"),\n                        pmt.PMT_NIL\n\
+      \                    )\n                )\n            )\n\n        except (TypeError,\
+      \ ValueError, RuntimeError):\n\n            self.invalid_feedback += 1\n   \
+      \         return\n\n        if (\n            not 0 <= frame_bytes <= 4095\n\
+      \            or not 0 <= encoding <= 7\n            or total_samples <= 0\n\
+      \        ):\n\n            self.invalid_feedback += 1\n            return\n\n\
+      \        self.feedback_received += 1\n\n        # Validate nominal PPDU length\n\
+      \        n_dbps = [\n            24, 36, 48, 72,\n            96, 144, 192,\
+      \ 216\n        ][encoding]\n\n        n_symbols = (\n            16 + 8 * frame_bytes\
+      \ + 6\n            + n_dbps - 1\n        ) // n_dbps\n\n        expected_samples\
+      \ = 400 + 80 * n_symbols\n\n        if total_samples != expected_samples:\n\n\
+      \            self.invalid_feedback += 1\n            return\n\n        signature\
+      \ = (\n            frame_bytes,\n            encoding,\n            total_samples\n\
+      \        )\n\n        # Learn length from first valid feedback\n        if self.learned_signature\
+      \ is None:\n\n            self.learned_signature = signature\n            self.learned_length\
+      \ = total_samples\n\n        # Detect changes in frame configuration\n     \
+      \   elif signature != self.learned_signature:\n\n            self.length_mismatches\
+      \ += 1\n            self.dynamic_suspended = True\n            self.current_frame_limit\
+      \ = self.max_samples\n\n            print(\n                \"\\nWARNING: Different\
+      \ frame length detected.\"\n                \"\\nDynamic mode suspended.\\n\"\
+      ,\n                flush=True\n            )\n\n        suggested_limit = min(\n\
+      \            self.max_samples,\n            total_samples + self.safety_margin\n\
+      \        )\n\n        print(\n            \"\\n===== FRAME LENGTH FEEDBACK =====\\\
+      n\"\n            f\"Feedback Number: {self.feedback_received}\\n\"\n       \
+      \     f\"Frame Bytes: {frame_bytes}\\n\"\n            f\"Encoding: {encoding}\\\
+      n\"\n            f\"Expected PPDU Samples: {total_samples}\\n\"\n          \
+      \  f\"Equalizer Offset: {equalizer_offset}\\n\"\n            f\"Current State:\
+      \ {self.state}\\n\"\n            f\"Current Detection: {self.frame_detections}\\\
+      n\"\n            f\"Current Copied Samples: {self.copied}\\n\"\n           \
+      \ f\"Suggested Limit: {suggested_limit}\\n\"\n            f\"Current Frame Limit:\
+      \ {self.current_frame_limit}\\n\"\n            \"Feedback Mode: Learned length\
+      \ for next frames\\n\",\n            flush=True\n        )\n\n    # ------------------------------------------\n\
+      \    # Select forwarding limit\n    # ------------------------------------------\n\
+      \n    def select_frame_limit(self):\n\n        self.current_frame_limit = self.max_samples\n\
+      \n        if (\n            self.dynamic_enabled\n            and not self.dynamic_suspended\n\
+      \            and self.learned_length is not None\n        ):\n\n           \
+      \ self.current_frame_limit = min(\n                self.max_samples,\n     \
+      \           self.learned_length + self.safety_margin\n            )\n\n    \
+      \        self.dynamic_frames += 1\n\n        print(\n            f\"\\nDetection:\
+      \ {self.frame_detections}\"\n            f\"\\nForwarding Limit: {self.current_frame_limit}\\\
+      n\",\n            flush=True\n        )\n\n    # ------------------------------------------\n\
       \    # Insert synchronization tag\n    # ------------------------------------------\n\
       \n    def insert_start_tag(self, offset):\n\n        self.add_item_tag(\n  \
       \          0,\n            int(self.nitems_written(0) + offset),\n         \
-      \   pmt.intern(\"wifi_start\"),\n            pmt.from_double(\n            \
-      \    float(self.freq_offset)\n            ),\n            pmt.intern(\"Custom\
-      \ Sync Short\")\n        )\n\n    def general_work(\n        self,\n       \
-      \ input_items,\n        output_items\n    ):\n\n        signal = input_items[0]\n\
-      \        correlation = input_items[1]\n        metric = input_items[2]\n\n \
-      \       output = output_items[0]\n\n        ninput = min(\n            len(signal),\n\
-      \            len(correlation),\n            len(metric)\n        )\n\n     \
-      \   noutput = len(output)\n\n        # ------------------------------------------\n\
+      \   pmt.intern(\"wifi_start\"),\n            pmt.from_double(float(self.freq_offset)),\n\
+      \            pmt.intern(\"Custom Sync Short\")\n        )\n\n    def general_work(\n\
+      \        self,\n        input_items,\n        output_items\n    ):\n\n     \
+      \   signal = input_items[0]\n        correlation = input_items[1]\n        metric\
+      \ = input_items[2]\n\n        output = output_items[0]\n\n        ninput = min(\n\
+      \            len(signal),\n            len(correlation),\n            len(metric)\n\
+      \        )\n\n        noutput = len(output)\n\n        # ------------------------------------------\n\
       \        # SEARCH state\n        # ------------------------------------------\n\
       \n        if self.state == \"SEARCH\":\n\n            i = 0\n\n            while\
       \ i < ninput:\n\n                if metric[i] > self.threshold:\n\n        \
@@ -699,29 +724,38 @@ blocks:
       \               self.plateau = 0\n\n                        self.freq_offset\
       \ = (\n                            np.angle(correlation[i]) / 16.0\n       \
       \                 )\n\n                        self.frame_detections += 1\n\n\
-      \                        self.insert_start_tag(0)\n\n                      \
-      \  break\n\n                else:\n\n                    self.plateau = 0\n\n\
-      \                i += 1\n\n            self.input_samples += i\n           \
-      \ self.discarded_samples += i\n\n            self.consume_each(i)\n\n      \
-      \      return 0\n\n        # ------------------------------------------\n  \
-      \      # COPY state\n        # ------------------------------------------\n\n\
-      \        if self.state == \"COPY\":\n\n            o = 0\n\n            while\
-      \ (\n                o < ninput\n                and o < noutput\n         \
-      \       and self.copied < self.max_samples\n            ):\n\n             \
-      \   if metric[o] > self.threshold:\n\n                    if self.plateau <\
-      \ self.min_plateau:\n\n                        self.plateau += 1\n\n       \
-      \             elif self.copied > self.min_gap:\n\n                        self.copied\
-      \ = 0\n                        self.plateau = 0\n\n                        self.freq_offset\
-      \ = (\n                            np.angle(correlation[o]) / 16.0\n       \
-      \                 )\n\n                        self.frame_detections += 1\n\n\
-      \                        self.back_to_back_detections += 1\n\n             \
-      \           self.insert_start_tag(o)\n\n                        break\n\n  \
-      \              else:\n\n                    self.plateau = 0\n\n           \
-      \     # Coarse CFO correction\n                output[o] = signal[o] * np.exp(\n\
+      \                        self.select_frame_limit()\n                       \
+      \ self.insert_start_tag(0)\n\n                        break\n\n            \
+      \    else:\n\n                    self.plateau = 0\n\n                i += 1\n\
+      \n            self.input_samples += i\n            self.discarded_samples +=\
+      \ i\n\n            self.consume_each(i)\n\n            return 0\n\n        #\
+      \ ------------------------------------------\n        # COPY state\n       \
+      \ # ------------------------------------------\n\n        if self.state == \"\
+      COPY\":\n\n            o = 0\n\n            while (\n                o < ninput\n\
+      \                and o < noutput\n                and self.copied < self.current_frame_limit\n\
+      \            ):\n\n                if metric[o] > self.threshold:\n\n      \
+      \              if self.plateau < self.min_plateau:\n\n                     \
+      \   self.plateau += 1\n\n                    elif self.copied > self.min_gap:\n\
+      \n                        self.copied = 0\n                        self.plateau\
+      \ = 0\n\n                        self.freq_offset = (\n                    \
+      \        np.angle(correlation[o]) / 16.0\n                        )\n\n    \
+      \                    self.frame_detections += 1\n                        self.back_to_back_detections\
+      \ += 1\n\n                        self.select_frame_limit()\n              \
+      \          self.insert_start_tag(o)\n\n                        break\n\n   \
+      \             else:\n\n                    self.plateau = 0\n\n            \
+      \    # Coarse CFO correction\n                output[o] = signal[o] * np.exp(\n\
       \                    -1j * self.freq_offset * self.copied\n                )\n\
-      \n                o += 1\n                self.copied += 1\n\n            if\
-      \ self.copied >= self.max_samples:\n\n                self.state = \"SEARCH\"\
-      \n\n                self.max_samples_reached += 1\n\n            self.input_samples\
+      \n                o += 1\n                self.copied += 1\n\n            #\
+      \ Dynamic or fixed forwarding limit\n            if self.copied >= self.current_frame_limit:\n\
+      \n                if self.current_frame_limit < self.max_samples:\n\n      \
+      \              self.dynamic_stops += 1\n\n                    print(\n     \
+      \                   \"\\n===== DYNAMIC FRAME STOP =====\\n\"\n             \
+      \           f\"Detection: {self.frame_detections}\\n\"\n                   \
+      \     f\"Forwarded Frame Samples: {self.copied}\\n\"\n                     \
+      \   f\"Frame Limit: {self.current_frame_limit}\\n\",\n                     \
+      \   flush=True\n                    )\n\n                else:\n\n         \
+      \           self.max_samples_reached += 1\n\n                self.state = \"\
+      SEARCH\"\n                self.plateau = 0\n\n            self.input_samples\
       \ += o\n            self.forwarded_samples += o\n\n            self.consume_each(o)\n\
       \n            return o\n\n        return 0\n\n    # ------------------------------------------\n\
       \    # Final statistics\n    # ------------------------------------------\n\n\
@@ -732,34 +766,38 @@ blocks:
       \          forwarding_ratio = 0.0\n            discard_ratio = 0.0\n\n     \
       \   sample_balance = (\n            self.input_samples\n            == self.forwarded_samples\n\
       \            + self.discarded_samples\n        )\n\n        print(\n       \
-      \     \"\\n===== CUSTOM SYNC SHORT STATISTICS =====\\n\"\n\n            f\"\
-      Input Samples: \"\n            f\"{self.input_samples}\\n\"\n\n            f\"\
-      Forwarded Samples: \"\n            f\"{self.forwarded_samples}\\n\"\n\n    \
-      \        f\"Discarded Samples: \"\n            f\"{self.discarded_samples}\\\
-      n\"\n\n            f\"Frame Detections: \"\n            f\"{self.frame_detections}\\\
-      n\"\n\n            f\"Back-to-Back Detections: \"\n            f\"{self.back_to_back_detections}\\\
-      n\"\n\n            f\"Max Samples Reached: \"\n            f\"{self.max_samples_reached}\\\
-      n\"\n\n            f\"Forwarding Ratio: \"\n            f\"{forwarding_ratio:.2f}%\\\
-      n\"\n\n            f\"Discard Ratio: \"\n            f\"{discard_ratio:.2f}%\\\
-      n\"\n\n            f\"Sample Balance Valid: \"\n            f\"{sample_balance}\\\
-      n\"\n\n            f\"Feedback Messages Received: \"\n            f\"{self.feedback_received}\\\
-      n\"\n\n            f\"Invalid Feedback Messages: \"\n            f\"{self.invalid_feedback}\\\
-      n\"\n\n            \"=========================================\\n\",\n\n   \
-      \         flush=True\n        )\n\n        return True\n"
+      \     \"\\n===== CUSTOM SYNC SHORT STATISTICS =====\\n\"\n            f\"Input\
+      \ Samples: {self.input_samples}\\n\"\n            f\"Forwarded Samples: {self.forwarded_samples}\\\
+      n\"\n            f\"Discarded Samples: {self.discarded_samples}\\n\"\n     \
+      \       f\"Frame Detections: {self.frame_detections}\\n\"\n            f\"Back-to-Back\
+      \ Detections: \"\n            f\"{self.back_to_back_detections}\\n\"\n     \
+      \       f\"Max Samples Reached: {self.max_samples_reached}\\n\"\n          \
+      \  f\"Forwarding Ratio: {forwarding_ratio:.2f}%\\n\"\n            f\"Discard\
+      \ Ratio: {discard_ratio:.2f}%\\n\"\n            f\"Sample Balance Valid: {sample_balance}\\\
+      n\"\n            f\"Feedback Messages Received: {self.feedback_received}\\n\"\
+      \n            f\"Invalid Feedback Messages: {self.invalid_feedback}\\n\"\n \
+      \           f\"Dynamic Frames: {self.dynamic_frames}\\n\"\n            f\"Dynamic\
+      \ Stops: {self.dynamic_stops}\\n\"\n            f\"Length Mismatches: {self.length_mismatches}\\\
+      n\"\n            f\"Dynamic Suspended: {self.dynamic_suspended}\\n\"\n     \
+      \       \"=========================================\\n\",\n            flush=True\n\
+      \        )\n\n        return True\n"
     affinity: ''
     alias: ''
     comment: ''
-    max_samples: '43200'
+    dynamic_enabled: 'False'
+    max_samples: '41680'
     maxoutbuf: '0'
     min_gap: '480'
     min_plateau: '16'
     minoutbuf: '0'
+    safety_margin: '400'
     threshold: '0.8'
   states:
     _io_cache: ('Custom Sync Short', 'blk', [('threshold', '0.8'), ('min_plateau',
-      '16'), ('min_gap', '480'), ('max_samples', '43200')], [('0', 'complex', 1),
-      ('1', 'complex', 1), ('2', 'float', 1), ('frame_info', 'message', 1)], [('0',
-      'complex', 1)], '', ['max_samples', 'min_gap', 'min_plateau', 'threshold'])
+      '16'), ('min_gap', '480'), ('max_samples', '43200'), ('dynamic_enabled', 'True'),
+      ('safety_margin', '400')], [('0', 'complex', 1), ('1', 'complex', 1), ('2',
+      'float', 1), ('frame_info', 'message', 1)], [('0', 'complex', 1)], '', ['dynamic_enabled',
+      'max_samples', 'min_gap', 'min_plateau', 'safety_margin', 'threshold'])
     bus_sink: false
     bus_source: false
     bus_structure: null
@@ -856,7 +894,7 @@ blocks:
     alias: ''
     begin_tag: pmt.PMT_NIL
     comment: Amostras complexas do loopback, captadas antes do canal simulado
-    file: C:\Users\Maria\Desktop\MESTRADO\SDR\week5\week5_referencia.bin
+    file: C:\Users\Maria\Desktop\MESTRADO\SDR\melhoramentos\frame_size_modulation\bpsk_1500bytes_padded.bin
     length: '0'
     maxoutbuf: '0'
     minoutbuf: '0'
@@ -892,12 +930,12 @@ blocks:
   id: ieee802_11_frame_equalizer
   parameters:
     affinity: ''
-    algo: ieee802_11.LMS
+    algo: ieee802_11.LS
     alias: ''
     bw: samp_rate
     comment: ''
     debug: 'False'
-    freq: '2437000000'
+    freq: '2412000000'
     log: 'False'
     maxoutbuf: '0'
     minoutbuf: '0'
@@ -1375,7 +1413,7 @@ blocks:
     bus_structure: null
     coordinate: [1016, 408.0]
     rotation: 0
-    state: disabled
+    state: enabled
 - name: sum_power
   id: fir_filter_xxx
   parameters:
@@ -1392,9 +1430,9 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [824, 704.0]
+    coordinate: [784, 520.0]
     rotation: 0
-    state: disabled
+    state: enabled
 - name: time_plot
   id: qtgui_time_sink_x
   parameters:
@@ -1552,9 +1590,11 @@ connections:
 - [playback, '0', ieee802_11_sync_short_0, '0']
 - [playback, '0', instant_power, '0']
 - [playback, '0', multiply, '0']
+- [sum_correlation, '0', epy_block_1, '1']
 - [sum_correlation, '0', ieee802_11_sync_short_0, '1']
 - [sum_correlation, '0', magnitude, '0']
-- [sum_power, '0', avoid_zero, '0']
+- [sum_power, '0', blocks_delay_0, '0']
+- [sum_power, '0', blocks_multiply_xx_0, '0']
 
 metadata:
   file_format: 1

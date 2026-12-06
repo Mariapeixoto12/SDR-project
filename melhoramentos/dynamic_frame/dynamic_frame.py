@@ -14,8 +14,9 @@ from gnuradio import blocks
 import pmt
 from gnuradio import fft
 from gnuradio.fft import window
-from gnuradio import gr
+from gnuradio import filter
 from gnuradio.filter import firdes
+from gnuradio import gr
 import sys
 import signal
 from PyQt5 import Qt
@@ -67,13 +68,17 @@ class dynamic_frame(gr.top_block, Qt.QWidget):
         # Variables
         ##################################################
         self.samp_rate = samp_rate = 20000000
-        self.playback_rate = playback_rate = 1000000
+        self.playback_rate = playback_rate = 100000
         self.nwin = nwin = 48
 
         ##################################################
         # Blocks
         ##################################################
 
+        self.sum_power = filter.fir_filter_fff(1, [1.0] * nwin)
+        self.sum_power.declare_sample_delay(0)
+        self.sum_correlation = filter.fir_filter_ccf(1, [1.0] * nwin)
+        self.sum_correlation.declare_sample_delay(0)
         self.playback = blocks.throttle( gr.sizeof_gr_complex*1, playback_rate, True, 0 if "auto" == "auto" else max( int(float(0.1) * playback_rate) if "auto" == "time" else int(0.1), 1) )
         self.normalize = blocks.divide_ff(1)
         self.multiply = blocks.multiply_vcc(1)
@@ -81,22 +86,20 @@ class dynamic_frame(gr.top_block, Qt.QWidget):
         self.instant_power = blocks.complex_to_mag_squared(1)
         self.ieee802_11_sync_long_0 = ieee802_11.sync_long(320, False, False)
         self.ieee802_11_parse_mac_0 = ieee802_11.parse_mac(False, False)
-        self.ieee802_11_frame_equalizer_0 = ieee802_11.frame_equalizer(ieee802_11.LMS, 2437000000, samp_rate, False, False)
+        self.ieee802_11_frame_equalizer_0 = ieee802_11.frame_equalizer(ieee802_11.LS, 2412000000, samp_rate, False, False)
         self.ieee802_11_decode_mac_0 = ieee802_11.decode_mac(False, False)
-        self.file_source = blocks.file_source(gr.sizeof_gr_complex*1, 'C:\\Users\\Maria\\Desktop\\MESTRADO\\SDR\\week5\\week5_referencia.bin', False, 0, 0)
+        self.file_source = blocks.file_source(gr.sizeof_gr_complex*1, 'C:\\Users\\Maria\\Desktop\\MESTRADO\\SDR\\melhoramentos\\frame_size_modulation\\bpsk_1500bytes_padded.bin', False, 0, 0)
         self.file_source.set_begin_tag(pmt.PMT_NIL)
         self.fft_vxx_1 = fft.fft_vcc(64, True, window.rectangular(64), True, 1)
         self.epy_block_2 = epy_block_2.blk()
-        self.epy_block_1 = epy_block_1.blk(threshold=0.8, min_plateau=16, min_gap=480, max_samples=43200)
-        self.epy_block_0 = epy_block_0.blk(equalizer="LMS", report_interval=5)
+        self.epy_block_1 = epy_block_1.blk(threshold=0.8, min_plateau=16, min_gap=480, max_samples=41680, dynamic_enabled=False, safety_margin=400)
+        self.epy_block_0 = epy_block_0.blk(equalizer="LS", report_interval=5)
         self.delay_16_0 = blocks.delay(gr.sizeof_gr_complex*1, 320)
         self.delay_16 = blocks.delay(gr.sizeof_gr_complex*1, 16)
         self.conjugate = blocks.conjugate_cc()
         self.blocks_transcendental_0 = blocks.transcendental('sqrt', "float")
         self.blocks_stream_to_vector_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, 64)
         self.blocks_multiply_xx_0 = blocks.multiply_vff(1)
-        self.blocks_moving_average_xx_0_0 = blocks.moving_average_ff(nwin, 1, 4096, 1)
-        self.blocks_moving_average_xx_0 = blocks.moving_average_cc(nwin, 1, 4096, 1)
         self.blocks_delay_0 = blocks.delay(gr.sizeof_float*1, 16)
         self.avoid_zero = blocks.add_const_ff((1e-8))
 
@@ -109,10 +112,6 @@ class dynamic_frame(gr.top_block, Qt.QWidget):
         self.msg_connect((self.ieee802_11_decode_mac_0, 'out'), (self.ieee802_11_parse_mac_0, 'in'))
         self.connect((self.avoid_zero, 0), (self.normalize, 1))
         self.connect((self.blocks_delay_0, 0), (self.blocks_multiply_xx_0, 1))
-        self.connect((self.blocks_moving_average_xx_0, 0), (self.epy_block_1, 1))
-        self.connect((self.blocks_moving_average_xx_0, 0), (self.magnitude, 0))
-        self.connect((self.blocks_moving_average_xx_0_0, 0), (self.blocks_delay_0, 0))
-        self.connect((self.blocks_moving_average_xx_0_0, 0), (self.blocks_multiply_xx_0, 0))
         self.connect((self.blocks_multiply_xx_0, 0), (self.blocks_transcendental_0, 0))
         self.connect((self.blocks_stream_to_vector_0, 0), (self.fft_vxx_1, 0))
         self.connect((self.blocks_transcendental_0, 0), (self.avoid_zero, 0))
@@ -126,14 +125,18 @@ class dynamic_frame(gr.top_block, Qt.QWidget):
         self.connect((self.ieee802_11_frame_equalizer_0, 0), (self.epy_block_2, 0))
         self.connect((self.ieee802_11_frame_equalizer_0, 0), (self.ieee802_11_decode_mac_0, 0))
         self.connect((self.ieee802_11_sync_long_0, 0), (self.blocks_stream_to_vector_0, 0))
-        self.connect((self.instant_power, 0), (self.blocks_moving_average_xx_0_0, 0))
+        self.connect((self.instant_power, 0), (self.sum_power, 0))
         self.connect((self.magnitude, 0), (self.normalize, 0))
-        self.connect((self.multiply, 0), (self.blocks_moving_average_xx_0, 0))
+        self.connect((self.multiply, 0), (self.sum_correlation, 0))
         self.connect((self.normalize, 0), (self.epy_block_1, 2))
         self.connect((self.playback, 0), (self.delay_16, 0))
         self.connect((self.playback, 0), (self.epy_block_1, 0))
         self.connect((self.playback, 0), (self.instant_power, 0))
         self.connect((self.playback, 0), (self.multiply, 0))
+        self.connect((self.sum_correlation, 0), (self.epy_block_1, 1))
+        self.connect((self.sum_correlation, 0), (self.magnitude, 0))
+        self.connect((self.sum_power, 0), (self.blocks_delay_0, 0))
+        self.connect((self.sum_power, 0), (self.blocks_multiply_xx_0, 0))
 
 
     def closeEvent(self, event):
@@ -163,8 +166,8 @@ class dynamic_frame(gr.top_block, Qt.QWidget):
 
     def set_nwin(self, nwin):
         self.nwin = nwin
-        self.blocks_moving_average_xx_0.set_length_and_scale(self.nwin, 1)
-        self.blocks_moving_average_xx_0_0.set_length_and_scale(self.nwin, 1)
+        self.sum_correlation.set_taps([1.0] * self.nwin)
+        self.sum_power.set_taps([1.0] * self.nwin)
 
 
 
