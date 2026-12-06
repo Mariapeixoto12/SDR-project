@@ -1,73 +1,150 @@
-# Final Version — IEEE 802.11 OFDM Receiver
 
-## Overview
+# Recetor final IEEE 802.11 OFDM
 
-This directory contains the final ADALM-Pluto receiver developed throughout the project. It receives complex baseband samples and decodes IEEE 802.11 OFDM MAC frames, while providing runtime equalizer selection and experimental statistics.
+## 1. Introdução
 
-## Files
+A versão final do recetor permite receber e descodificar tramas IEEE 802.11 OFDM através do ADALM-Pluto, integrando os principais melhoramentos desenvolvidos ao longo do projeto.
 
-- `week8_final_pluto.grc`: main GNU Radio Companion flowgraph.
-- `week8_final_pluto.py`: generated Python flowgraph.
-- `week8_final_pluto_epy_block_0.py`: generated MAC frame counter module.
-- `analyze_results.py`: post-processing script.
-- `results/`: per-execution CSV data and generated plots.
-- [RESULTS.md](RESULTS.md): preliminary over-the-air validation.
+Para além da descodificação das tramas MAC, o recetor permite alterar o equalizador durante a execução, monitorizar as estatísticas de receção e exportar os resultados para ficheiros CSV.
 
-## Receiver architecture
+## 2. Arquitetura do recetor
 
-ADALM-Pluto Source → short-preamble detection and coarse CFO correction → long-preamble synchronization → 64-point FFT → frame equalization and SIGNAL decoding → MAC decoding → frame counter and CSV export.
+A arquitetura final é constituída pelas seguintes etapas:
 
-The short-preamble detector uses a lag of 16 samples and a correlation window of 48 samples. The correlation and power sums are implemented using FIR filters with unity coefficients and decimation 1. The correlation magnitude is normalized by the geometric mean of the two window energies, with a small constant (1e-8) added to the denominator.
+ADALM-Pluto Source → Sync Short → Sync Long → FFT → Frame Equalizer → MAC Decoder → MAC Frame Counter
 
-The final implementation retains the original WiFi Sync Short block. The experimental adaptive forwarding limit is documented separately and is not included in this receiver.
+Relativamente à implementação inicial, foram introduzidas as seguintes alterações:
 
-## Configuration
+- Normalização simétrica da autocorrelação.
+- Utilização de filtros FIR para o cálculo das somas da autocorrelação e da potência.
+- Seleção dinâmica do algoritmo de equalização.
+- Monitorização das estatísticas de receção.
+- Exportação automática dos resultados.
+- Geração de gráficos através de um script Python.
+- Desativação das visualizações desnecessárias para reduzir a carga de processamento.
 
-| Parameter | Value in the reviewed flowgraph |
+Optámos por manter o WiFi Sync Short original, uma vez que os resultados obtidos com o mecanismo adaptativo do comprimento das tramas não justificaram a sua integração na versão final.
+
+## 3. Configuração
+
+| Parâmetro | Valor |
 |---|---|
-| Sample rate | 20 MS/s |
-| RF center frequency | 2.412 GHz (channel 1) |
-| RF bandwidth | 20 MHz |
-| Pluto buffer size | 262,144 |
-| Gain mode | Slow attack |
-| Correlation window | 48 samples |
-| Detection threshold | 0.8 |
-| Minimum plateau | 16 samples |
-| Sync Long length / input delay | 320 samples |
-| Initial equalizer | STA |
-| Statistics reporting interval | 5 s |
+| Sample Rate | 20 MS/s |
+| Frequência central | 2.437 GHz (canal 6) |
+| RF Bandwidth | 20 MHz |
+| Pluto Buffer Size | 262144 |
+| Gain Mode | Slow Attack |
+| NWin | 48 amostras |
+| Atraso da autocorrelação | 16 amostras |
+| Threshold | 0.8 |
+| Minimum Plateau | 16 amostras |
+| Sync Long / Input Delay | 320 amostras |
+| Equalizador inicial | STA |
+| Intervalo de apresentação das estatísticas | 5 s |
 
-LS, LMS, COMB and STA can be selected using the graphical interface. STA is the initial setting, not a proven universally optimal algorithm. The optional time-domain correlation display is disabled by default to reduce visualization overhead.
+A frequência central deve ser ajustada de acordo com o canal Wi-Fi que pretendemos analisar.
 
-## Running the receiver
+O STA foi definido como equalizador inicial, mantendo-se a possibilidade de selecionar LS, LMS, COMB ou STA durante a execução.
 
-Requirements: GNU Radio with Qt GUI, gr-ieee802-11, Pluto IIO support and a connected ADALM-Pluto. The analysis script also requires NumPy/pandas/Matplotlib as applicable.
+## 4. Ficheiros
 
-1. Connect the Pluto and its receive antenna. In an environment with libiio tools, run `iio_info -s` to identify the current device URI.
-2. Open `final_version/week8_final_pluto.grc` in GNU Radio Companion.
-3. Set the Pluto URI to the detected device. The USB URI may change after reconnection.
-4. Configure the center frequency in both the Pluto Source and the WiFi Frame Equalizer to match the desired 20 MHz channel.
-5. Save the flowgraph and generate the Python files (F5). Run it (F6).
-6. Select the desired equalizer. Stop the receiver normally to close the CSV file and print final statistics.
+| Ficheiro | Descrição |
+|---|---|
+| `week8_final_pluto.grc` | Circuito final GNU Radio |
+| `week8_final_pluto.py` | Código Python gerado pelo GNU Radio |
+| `week8_final_pluto_epy_block_0.py` | MAC Frame Counter |
+| `analyze_results.py` | Análise dos resultados e geração dos gráficos |
+| `results/` | Ficheiros CSV e gráficos experimentais |
 
-The MAC Frame Counter saves its CSV files in a `results` directory relative to the generated module. Switching equalizers closes the current CSV and starts a new statistics session. Frames in flight around a switch may be attributed to the wrong session; independent runs are preferable for quantitative comparisons.
+[Código-fonte](https://github.com/Mariapeixoto12/SDR-project/tree/main/final_version)
 
-From the project root, run the analysis script in the appropriate Python environment:
+## 5. Execução do recetor
+
+### Requisitos
+
+- GNU Radio com QT GUI.
+- Módulo gr-ieee802-11.
+- Suporte IIO para ADALM-Pluto.
+- ADALM-Pluto e antena de receção.
+- Python com pandas e matplotlib.
+
+### Identificação do ADALM-Pluto
+
+```bash
+iio_info -s
+```
+
+O URI obtido deve ser colocado no bloco PlutoSDR Source.
+
+### Identificação do canal Wi-Fi
 
 ```powershell
+netsh wlan show interfaces
+```
+
+| Canal | Frequência (Hz) |
+|---|---:|
+| 1 | 2412000000 |
+| 6 | 2437000000 |
+| 11 | 2462000000 |
+
+A frequência deve ser configurada nos blocos PlutoSDR Source e WiFi Frame Equalizer.
+
+### Execução
+
+1. Abrir `final_version/week8_final_pluto.grc`.
+2. Configurar o URI e a frequência.
+3. Gerar o código Python (F5).
+4. Executar o circuito (F6).
+5. Selecionar o equalizador pretendido.
+6. Terminar normalmente a execução.
+
+Sempre que alteramos o equalizador, as estatísticas são reiniciadas e é criado um novo ficheiro CSV.
+
+## 6. Geração dos resultados e gráficos
+
+A partir da pasta principal do projeto, executar:
+
+```bash
 python final_version/analyze_results.py
 ```
 
-To analyze a specific recording, pass its CSV path as an argument. The script is intended to produce plots of SNR, CFO, cumulative frame counts, modulation and frame types.
+Por defeito, é analisado o ficheiro CSV mais recente.
 
-## Development and experimental evidence
+Para analisar um ficheiro específico:
 
-- [Frame generation and synchronization](../melhoramentos/frame_size_modulation/FRAME_SIZE_MODULATION.md)
-- [Equalizer analysis](../melhoramentos/equalizer_analysis/EQUALIZER_ANALYSIS.md)
-- [Dynamic frame experiment](../melhoramentos/dynamic_frame/DYNAMIC_FRAME.md)
-- [Interactive receiver](../melhoramentos/interactive_receiver/INTERACTIVE_RECEIVER.md)
-- [Final receiver results](RESULTS.md)
+```bash
+python final_version/analyze_results.py caminho_do_ficheiro.csv
+```
 
-## Limitations
+O script permite gerar os seguintes gráficos:
 
-The Pluto receiver has decoded real Wi-Fi traffic, but overflow indications were still observed. Continuous loss-free operation at 20 MS/s has not been demonstrated. The number of transmitted frames is unknown during passive reception, so decoded frame counts alone cannot determine PDR. The current final implementation must be validated again after the repository reorganization.
+- Evolução do SNR.
+- Evolução do CFO.
+- Evolução do CFO absoluto.
+- Número acumulado de tramas válidas.
+- Distribuição das modulações.
+- Distribuição dos tipos e subtipos MAC.
+- Distribuição do SNR por modulação.
+
+É também gerado um ficheiro `summary.csv` com o resumo estatístico dos resultados.
+
+## 7. Melhoramentos desenvolvidos
+
+- [Controlled Frame Generation and Synchronization Reliability](https://github.com/Mariapeixoto12/SDR-project/wiki/Controlled-Frame-Generation-and-Synchronization-Reliability)
+- [Channel Equalization Performance](https://github.com/Mariapeixoto12/SDR-project/wiki/Channel-Equalization-Performance)
+- [Adaptive Frame Length Processing](https://github.com/Mariapeixoto12/SDR-project/wiki/Adaptive-Frame-Length-Processing)
+- [Runtime Equalizer Selection](https://github.com/Mariapeixoto12/SDR-project/wiki/Runtime-Equalizer-Selection)
+
+## 8. Limitações
+
+Apesar de termos conseguido receber e descodificar sinais Wi-Fi reais, continuámos a observar overflows durante a aquisição das amostras.
+
+Como não controlámos o número de tramas transmitidas, não foi possível determinar o PDR nem garantir uma receção contínua sem perda de amostras.
+
+A alteração do equalizador durante a execução também pode fazer com que algumas tramas ainda em processamento sejam contabilizadas no segmento seguinte.
+
+## 9. Resultados experimentais
+
+- [Resultados experimentais do recetor final](https://github.com/Mariapeixoto12/SDR-project/wiki/Final-Receiver-Results)
+- [Ficheiros CSV e gráficos](https://github.com/Mariapeixoto12/SDR-project/tree/main/final_version/results)

@@ -1,0 +1,2 @@
+equalizer,valid_frames,time_to_last_frame_s,mean_snr_db,min_snr_db,max_snr_db,std_snr_db,mean_cfo_hz,mean_abs_cfo_hz,std_cfo_hz
+LMS,8,7.234,23.61076613946212,15.65535798232183,30.460285641618583,4.962269513837963,6013.722449082451,8145.8175806597255,5979.0546461349

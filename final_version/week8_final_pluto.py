@@ -25,6 +25,7 @@ from gnuradio.eng_arg import eng_float, intx
 from gnuradio import eng_notation
 from gnuradio import iio
 import ieee802_11
+import sip
 import threading
 import week8_final_pluto_epy_block_0 as epy_block_0  # embedded python block
 
@@ -91,6 +92,54 @@ class week8_final_pluto(gr.top_block, Qt.QWidget):
             lambda i: self.set_eq_algorithm(self._eq_algorithm_options[i]))
         # Create the radio buttons
         self.top_layout.addWidget(self._eq_algorithm_tool_bar)
+        self.time_plot = qtgui.time_sink_f(
+            768, #size
+            samp_rate, #samp_rate
+            "Detecao de trama (gravacao Wi-Fi)", #name
+            1, #number of inputs
+            None # parent
+        )
+        self.time_plot.set_update_time(0.10)
+        self.time_plot.set_y_axis(-0.1, 1.5)
+
+        self.time_plot.set_y_label('Autocorrelacao normalizada', "")
+
+        self.time_plot.enable_tags(False)
+        self.time_plot.set_trigger_mode(qtgui.TRIG_MODE_NORM, qtgui.TRIG_SLOPE_POS, 0.8, 3e-6, 0, "")
+        self.time_plot.enable_autoscale(False)
+        self.time_plot.enable_grid(True)
+        self.time_plot.enable_axis_labels(True)
+        self.time_plot.enable_control_panel(False)
+        self.time_plot.enable_stem_plot(False)
+
+
+        labels = ['Correlacao', 'Signal 2', 'Signal 3', 'Signal 4', 'Signal 5',
+            'Signal 6', 'Signal 7', 'Signal 8', 'Signal 9', 'Signal 10']
+        widths = [1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1]
+        colors = ['blue', 'red', 'green', 'black', 'cyan',
+            'magenta', 'yellow', 'dark red', 'dark green', 'dark blue']
+        alphas = [1.0, 1.0, 1.0, 1.0, 1.0,
+            1.0, 1.0, 1.0, 1.0, 1.0]
+        styles = [1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1]
+        markers = [-1, -1, -1, -1, -1,
+            -1, -1, -1, -1, -1]
+
+
+        for i in range(1):
+            if len(labels[i]) == 0:
+                self.time_plot.set_line_label(i, "Data {0}".format(i))
+            else:
+                self.time_plot.set_line_label(i, labels[i])
+            self.time_plot.set_line_width(i, widths[i])
+            self.time_plot.set_line_color(i, colors[i])
+            self.time_plot.set_line_style(i, styles[i])
+            self.time_plot.set_line_marker(i, markers[i])
+            self.time_plot.set_line_alpha(i, alphas[i])
+
+        self._time_plot_win = sip.wrapinstance(self.time_plot.qwidget(), Qt.QWidget)
+        self.top_layout.addWidget(self._time_plot_win)
         self.sum_power = filter.fir_filter_fff(1, [1.0] * nwin)
         self.sum_power.declare_sample_delay(0)
         self.sum_correlation = filter.fir_filter_ccf(1, [1.0] * nwin)
@@ -99,9 +148,9 @@ class week8_final_pluto(gr.top_block, Qt.QWidget):
         self.multiply = blocks.multiply_vcc(1)
         self.magnitude = blocks.complex_to_mag(1)
         self.instant_power = blocks.complex_to_mag_squared(1)
-        self.iio_pluto_source_0 = iio.fmcomms2_source_fc32('usb:1.8.5' if 'usb:1.8.5' else iio.get_pluto_uri(), [True, True], 262144)
+        self.iio_pluto_source_0 = iio.fmcomms2_source_fc32('usb:1.5.5' if 'usb:1.5.5' else iio.get_pluto_uri(), [True, True], 262144)
         self.iio_pluto_source_0.set_len_tag_key('packet_len')
-        self.iio_pluto_source_0.set_frequency(2412000000)
+        self.iio_pluto_source_0.set_frequency(2437000000)
         self.iio_pluto_source_0.set_samplerate(samp_rate)
         self.iio_pluto_source_0.set_gain_mode(0, 'slow_attack')
         self.iio_pluto_source_0.set_gain(0, 64)
@@ -111,7 +160,7 @@ class week8_final_pluto(gr.top_block, Qt.QWidget):
         self.iio_pluto_source_0.set_filter_params('Auto', '', 0, 0)
         self.ieee802_11_sync_short_0 = ieee802_11.sync_short(0.8, 16, False, False)
         self.ieee802_11_sync_long_0 = ieee802_11.sync_long(320, False, False)
-        self.ieee802_11_frame_equalizer_0 = ieee802_11.frame_equalizer((ieee802_11.LS, ieee802_11.LMS, ieee802_11.COMB, ieee802_11.STA)[eq_algorithm], 2412000000, samp_rate, False, False)
+        self.ieee802_11_frame_equalizer_0 = ieee802_11.frame_equalizer((ieee802_11.LS, ieee802_11.LMS, ieee802_11.COMB, ieee802_11.STA)[eq_algorithm], 2437000000, samp_rate, False, False)
         self.ieee802_11_decode_mac_0 = ieee802_11.decode_mac(False, False)
         self.fft_vxx_1 = fft.fft_vcc(64, True, window.rectangular(64), True, 1)
         self.epy_block_0 = epy_block_0.blk(equalizer=eq_algorithm, report_interval=5)
@@ -150,6 +199,7 @@ class week8_final_pluto(gr.top_block, Qt.QWidget):
         self.connect((self.magnitude, 0), (self.normalize, 0))
         self.connect((self.multiply, 0), (self.sum_correlation, 0))
         self.connect((self.normalize, 0), (self.ieee802_11_sync_short_0, 2))
+        self.connect((self.normalize, 0), (self.time_plot, 0))
         self.connect((self.sum_correlation, 0), (self.ieee802_11_sync_short_0, 1))
         self.connect((self.sum_correlation, 0), (self.magnitude, 0))
         self.connect((self.sum_power, 0), (self.blocks_delay_0, 0))
@@ -171,6 +221,7 @@ class week8_final_pluto(gr.top_block, Qt.QWidget):
         self.samp_rate = samp_rate
         self.ieee802_11_frame_equalizer_0.set_bandwidth(self.samp_rate)
         self.iio_pluto_source_0.set_samplerate(self.samp_rate)
+        self.time_plot.set_samp_rate(self.samp_rate)
 
     def get_playback_rate(self):
         return self.playback_rate
