@@ -2,7 +2,7 @@ import numpy as np
 from pathlib import Path
 
 # Load recorded OFDM signal
-file_path = r"C:\Users\Maria\Desktop\MESTRADO\SDR\melhoramentos\frame_size_modulation\bpsk_1500bytes.bin"
+file_path = Path(__file__).parent / "64qam_1500bytes.bin"
 x = np.fromfile(file_path, dtype=np.complex64)
 
 samp_rate = 20e6
