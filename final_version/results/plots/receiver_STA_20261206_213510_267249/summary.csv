@@ -1,0 +1,2 @@
+equalizer,valid_frames,time_to_last_frame_s,mean_snr_db,min_snr_db,max_snr_db,std_snr_db,mean_cfo_hz,mean_abs_cfo_hz,std_cfo_hz
+STA,1196,37.812,23.105239144117814,2.799741837982457,39.87997091814981,7.1915291972498485,-5753.892235383138,8607.268907010253,8841.094123013714
