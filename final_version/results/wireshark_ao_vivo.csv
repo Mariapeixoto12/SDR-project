@@ -1,0 +1,8 @@
+tipo_80211,subtipo_80211,tramas
+Gestao,0x0005,9
+Controlo,0x0018,56
+Controlo,0x0019,259
+Controlo,0x001b,175
+Controlo,0x001c,202
+Controlo,0x001d,128
+Dados,0x0024,81
