@@ -11,7 +11,7 @@ options:
     gen_linking: dynamic
     generate_options: qt_gui
     hier_block_src_path: '.:'
-    id: equalizer_multipath_comparison
+    id: fading_64qam
     max_nouts: '0'
     output_language: python
     placement: (0,0)
@@ -22,7 +22,7 @@ options:
     run_options: prompt
     sizing_mode: fixed
     thread_safe_setters: ''
-    title: Equalizer Performance Comparison
+    title: 64-QAM Fading Analysis
     window_size: (1000,1000)
   states:
     bus_sink: false
@@ -49,7 +49,7 @@ blocks:
   id: variable
   parameters:
     comment: Amostras por segundo reproduzidas no computador
-    value: '10000'
+    value: '100000'
   states:
     bus_sink: false
     bus_source: false
@@ -193,7 +193,7 @@ blocks:
     bus_structure: null
     coordinate: [1056, 392.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: blocks_moving_average_xx_0_0
   id: blocks_moving_average_xx
   parameters:
@@ -213,7 +213,7 @@ blocks:
     bus_structure: null
     coordinate: [792, 544.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: blocks_multiply_const_xx_0
   id: blocks_multiply_const_xx
   parameters:
@@ -293,8 +293,8 @@ blocks:
     alias: ''
     comment: ''
     display: 'True'
-    filter: '""'
-    name: '"Sync Short"'
+    filter: '"wifi_start"'
+    name: SYNC_SHORT_DETECTIONS
     num_inputs: '1'
     type: complex
     vlen: '1'
@@ -304,7 +304,7 @@ blocks:
     bus_structure: null
     coordinate: [1760, 128.0]
     rotation: 0
-    state: disabled
+    state: enabled
 - name: blocks_tag_debug_0_0
   id: blocks_tag_debug
   parameters:
@@ -390,14 +390,34 @@ blocks:
     freq_offset: '0'
     maxoutbuf: '0'
     minoutbuf: '0'
-    noise_voltage: '0.1'
+    noise_voltage: '0'
     seed: '42'
-    taps: ' [1.0, 0, 0.5]'
+    taps: ' [1.0]'
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [408, 352.0]
+    coordinate: [544, 360.0]
+    rotation: 0
+    state: enabled
+- name: channels_fading_model_0
+  id: channels_fading_model
+  parameters:
+    K: '4.0'
+    LOS: 'False'
+    N: '8'
+    affinity: ''
+    alias: ''
+    comment: ''
+    fDTs: 2000.0/samp_rate
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    seed: '42'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [304, 280.0]
     rotation: 0
     state: enabled
 - name: conjugate
@@ -412,7 +432,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [760, 264.0]
+    coordinate: [808, 264.0]
     rotation: 0
     state: enabled
 - name: delay_16
@@ -432,7 +452,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [544, 256.0]
+    coordinate: [680, 248.0]
     rotation: 0
     state: enabled
 - name: delay_16_0
@@ -619,7 +639,7 @@ blocks:
     affinity: ''
     alias: ''
     comment: ''
-    equalizer: '"LS"'
+    equalizer: '"LMS"'
     maxoutbuf: '0'
     minoutbuf: '0'
     report_interval: '5'
@@ -660,7 +680,7 @@ blocks:
     alias: ''
     begin_tag: pmt.PMT_NIL
     comment: Amostras complexas do loopback, captadas antes do canal simulado
-    file: C:\Users\Maria\Desktop\MESTRADO\SDR\week5\week5_referencia.bin
+    file: C:\Users\Maria\Desktop\MESTRADO\SDR\melhoramentos\frame_size_modulation\64qam_1500bytes_padded.bin
     length: '0'
     maxoutbuf: '0'
     minoutbuf: '0'
@@ -696,12 +716,12 @@ blocks:
   id: ieee802_11_frame_equalizer
   parameters:
     affinity: ''
-    algo: ieee802_11.LS
+    algo: ieee802_11.LMS
     alias: ''
     bw: samp_rate
     comment: ''
     debug: 'False'
-    freq: '2437000000'
+    freq: '2412000000'
     log: 'False'
     maxoutbuf: '0'
     minoutbuf: '0'
@@ -810,7 +830,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [552, 576.0]
+    coordinate: [632, 680.0]
     rotation: 0
     state: enabled
 - name: magnitude
@@ -900,7 +920,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [240, 304.0]
+    coordinate: [208, 176.0]
     rotation: 0
     state: enabled
 - name: qtgui_const_sink_x_0
@@ -1179,7 +1199,7 @@ blocks:
     bus_structure: null
     coordinate: [1000, 304.0]
     rotation: 0
-    state: disabled
+    state: enabled
 - name: sum_power
   id: fir_filter_xxx
   parameters:
@@ -1196,9 +1216,9 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [824, 704.0]
+    coordinate: [784, 552.0]
     rotation: 0
-    state: disabled
+    state: enabled
 - name: time_plot
   id: qtgui_time_sink_x
   parameters:
@@ -1317,6 +1337,7 @@ connections:
 - [channels_channel_model_0, '0', ieee802_11_sync_short_0, '0']
 - [channels_channel_model_0, '0', instant_power, '0']
 - [channels_channel_model_0, '0', multiply, '0']
+- [channels_fading_model_0, '0', channels_channel_model_0, '0']
 - [conjugate, '0', multiply, '1']
 - [delay_16, '0', conjugate, '0']
 - [delay_16_0, '0', ieee802_11_sync_long_0, '1']
@@ -1349,10 +1370,11 @@ connections:
 - [normalize, '0', ieee802_11_sync_short_0, '2']
 - [normalize, '0', time_plot, '0']
 - [pdu_pdu_to_tagged_stream_0, '0', blocks_head_1, '0']
-- [playback, '0', channels_channel_model_0, '0']
+- [playback, '0', channels_fading_model_0, '0']
 - [sum_correlation, '0', ieee802_11_sync_short_0, '1']
 - [sum_correlation, '0', magnitude, '0']
-- [sum_power, '0', avoid_zero, '0']
+- [sum_power, '0', blocks_delay_0, '0']
+- [sum_power, '0', blocks_multiply_xx_0, '0']
 
 metadata:
   file_format: 1

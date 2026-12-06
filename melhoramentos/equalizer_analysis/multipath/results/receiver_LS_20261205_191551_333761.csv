@@ -1,0 +1,1 @@
+frame_number,elapsed_time_s,equalizer,snr_db,cfo_hz,abs_cfo_hz,encoding,modulation,coding_rate,data_rate_mbps,frame_type,frame_subtype,frame_length_bytes
