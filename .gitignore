@@ -1,3 +1,5 @@
 recordings/*.bin
 week2_sync_short.py
 __pycache__/
+# Experimental implementations not included in the final project
+/melhoramentos/header_payload_demux/

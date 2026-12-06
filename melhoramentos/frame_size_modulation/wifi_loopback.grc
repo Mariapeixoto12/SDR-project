@@ -85,7 +85,7 @@ blocks:
     options: '[0, 1, 2, 3, 4, 5, 6, 7]'
     orient: Qt.QHBoxLayout
     type: int
-    value: '7'
+    value: '0'
     widget: combo_box
   states:
     bus_sink: false
@@ -244,7 +244,7 @@ blocks:
     alias: ''
     append: 'False'
     comment: ''
-    file: C:/Users/Maria/Desktop/MESTRADO/SDR/melhoramentos/frame_size_modulation/64qam_1500bytes.bin
+    file: C:/Users/Maria/Desktop/MESTRADO/SDR/melhoramentos/frame_size_modulation/bpsk_1500bytes.bin
     type: complex
     unbuffered: 'False'
     vlen: '1'

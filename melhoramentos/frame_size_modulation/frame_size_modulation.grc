@@ -120,7 +120,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [984, 648.0]
+    coordinate: [1008, 688.0]
     rotation: 0
     state: enabled
 - name: blocks_head_0
@@ -181,7 +181,7 @@ blocks:
     alias: ''
     comment: ''
     length: nwin
-    max_iter: '4096'
+    max_iter: '48'
     maxoutbuf: '0'
     minoutbuf: '0'
     scale: '1'
@@ -193,7 +193,7 @@ blocks:
     bus_structure: null
     coordinate: [1032, 432.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: blocks_moving_average_xx_0_0
   id: blocks_moving_average_xx
   parameters:
@@ -201,7 +201,7 @@ blocks:
     alias: ''
     comment: ''
     length: nwin
-    max_iter: '4096'
+    max_iter: '48'
     maxoutbuf: '0'
     minoutbuf: '0'
     scale: '1'
@@ -213,7 +213,7 @@ blocks:
     bus_structure: null
     coordinate: [792, 544.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: blocks_multiply_const_xx_0
   id: blocks_multiply_const_xx
   parameters:
@@ -247,7 +247,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1104, 576.0]
+    coordinate: [1112, 592.0]
     rotation: 0
     state: enabled
 - name: blocks_skiphead_0
@@ -343,6 +343,25 @@ blocks:
     coordinate: [1992, 592.0]
     rotation: 180
     state: disabled
+- name: blocks_tag_debug_2
+  id: blocks_tag_debug
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    display: 'True'
+    filter: wifi_start
+    name: SYNC_SHORT_DETECTIONS
+    num_inputs: '1'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1872, 176.0]
+    rotation: 0
+    state: enabled
 - name: blocks_tag_debug_signal_length
   id: blocks_tag_debug
   parameters:
@@ -639,7 +658,7 @@ blocks:
     alias: ''
     begin_tag: pmt.PMT_NIL
     comment: Amostras complexas do loopback, captadas antes do canal simulado
-    file: C:\Users\Maria\Desktop\MESTRADO\SDR\melhoramentos\frame_size_modulation\64qam_1500bytes.bin
+    file: C:\Users\Maria\Desktop\MESTRADO\SDR\melhoramentos\frame_size_modulation\bpsk_1500bytes_padded.bin
     length: '0'
     maxoutbuf: '0'
     minoutbuf: '0'
@@ -1158,7 +1177,7 @@ blocks:
     bus_structure: null
     coordinate: [1016, 408.0]
     rotation: 0
-    state: disabled
+    state: enabled
 - name: sum_power
   id: fir_filter_xxx
   parameters:
@@ -1175,9 +1194,9 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [824, 704.0]
+    coordinate: [664, 664.0]
     rotation: 0
-    state: disabled
+    state: enabled
 - name: time_plot
   id: qtgui_time_sink_x
   parameters:
@@ -1310,6 +1329,7 @@ connections:
 - [ieee802_11_sync_long_0, '0', blocks_stream_to_vector_0, '0']
 - [ieee802_11_sync_long_0, '0', blocks_tag_debug_0_0, '0']
 - [ieee802_11_sync_short_0, '0', blocks_tag_debug_0, '0']
+- [ieee802_11_sync_short_0, '0', blocks_tag_debug_2, '0']
 - [ieee802_11_sync_short_0, '0', delay_16_0, '0']
 - [ieee802_11_sync_short_0, '0', ieee802_11_sync_long_0, '0']
 - [iio_pluto_source_0, '0', delay_16, '0']
@@ -1330,7 +1350,8 @@ connections:
 - [playback, '0', multiply, '0']
 - [sum_correlation, '0', ieee802_11_sync_short_0, '1']
 - [sum_correlation, '0', magnitude, '0']
-- [sum_power, '0', avoid_zero, '0']
+- [sum_power, '0', blocks_delay_0, '0']
+- [sum_power, '0', blocks_multiply_xx_0, '0']
 
 metadata:
   file_format: 1

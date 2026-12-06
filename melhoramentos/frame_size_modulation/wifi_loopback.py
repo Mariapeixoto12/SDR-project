@@ -109,9 +109,9 @@ class wifi_loopback(gr.top_block, Qt.QWidget):
         self.snr = snr = 30
         self.pdu_length = pdu_length = 1500
         self.out_buf_size = out_buf_size = 96000
-        self.interval = interval = 100
+        self.interval = interval = 500
         self.epsilon = epsilon = 0
-        self.encoding = encoding = 7
+        self.encoding = encoding = 0
         self.chan_est = chan_est = 0
 
         ##################################################
@@ -132,7 +132,7 @@ class wifi_loopback(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(0, 1):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self._interval_range = qtgui.Range(10, 1000, 1, 100, 200)
+        self._interval_range = qtgui.Range(10, 1000, 1, 500, 200)
         self._interval_win = qtgui.RangeWidget(self._interval_range, self.set_interval, "'interval'", "counter_slider", int, QtCore.Qt.Horizontal)
         self.top_grid_layout.addWidget(self._interval_win, 2, 1, 1, 1)
         for r in range(2, 3):
@@ -254,7 +254,7 @@ class wifi_loopback(gr.top_block, Qt.QWidget):
         self.ieee802_11_mac_0 = ieee802_11.mac([0x23, 0x23, 0x23, 0x23, 0x23, 0x23], [0x42, 0x42, 0x42, 0x42, 0x42, 0x42], [0xff, 0xff, 0xff, 0xff, 0xff, 0xff])
         self.foo_packet_pad2_0 = foo.packet_pad2(False, False, 0.001, 500, 500)
         self.foo_packet_pad2_0.set_min_output_buffer((out_buf_size * 10))
-        self.epy_block_0 = epy_block_0.blk(payload_size=pdu_length, num_frames=100, interval_ms=interval)
+        self.epy_block_0 = epy_block_0.blk(payload_size=pdu_length, num_frames=20, interval_ms=interval)
         self.channels_channel_model_0 = channels.channel_model(
             noise_voltage=1,
             frequency_offset=(epsilon * 5.89e9 / 10e6),
@@ -263,7 +263,7 @@ class wifi_loopback(gr.top_block, Qt.QWidget):
             noise_seed=0,
             block_tags=False)
         self.blocks_multiply_const_xx_0 = blocks.multiply_const_cc((10**(snr/10.0))**.5, 1)
-        self.blocks_file_sink_1 = blocks.file_sink(gr.sizeof_gr_complex*1, 'C:/Users/Maria/Desktop/MESTRADO/SDR/melhoramentos/frame_size_modulation/64qam_1500bytes.bin', False)
+        self.blocks_file_sink_1 = blocks.file_sink(gr.sizeof_gr_complex*1, 'C:/Users/Maria/Desktop/MESTRADO/SDR/melhoramentos/frame_size_modulation/bpsk_1500bytes.bin', False)
         self.blocks_file_sink_1.set_unbuffered(False)
 
 
