@@ -18,30 +18,30 @@ A versão final reúne a implementação desenvolvida ao longo das oito semanas 
 **[Aceder à versão final do recetor](final_version/)**
 
 - [Circuito GNU Radio](final_version/week8_final_pluto.grc)
-- [Documentação do recetor](final_version/README.md)
-- [Resultados experimentais](final_version/RESULTS.md)
+- [Implementação e configuração](https://github.com/Mariapeixoto12/SDR-project/wiki/Final-Receiver-Implementation)
+- [Resultados experimentais](https://github.com/Mariapeixoto12/SDR-project/wiki/Final-Receiver-Results)
 
 ## Desenvolvimento Semanal
 
-| Semana | Etapa de desenvolvimento | Documentação |
-|---|---|---|
-| Semana 1 | Deteção de tramas e autocorrelação | [Aceder](week1/) |
-| Semana 2 | Sincronização do preâmbulo curto | [Aceder](week2/) |
-| Semana 3 | Sincronização do preâmbulo longo | [Aceder](week3/) |
-| Semana 4 | Desmodulação OFDM e FFT | [Aceder](week4/) |
-| Semana 5 | Equalização do canal | [Aceder](week5/) |
-| Semana 6 | Processamento do campo SIGNAL | [Aceder](week6/) |
-| Semana 7 | Descodificação de tramas MAC | [Aceder](week7/) |
-| Semana 8 | Interoperabilidade com o ADALM-Pluto | [Aceder](week8/) |
+| Semana | Etapa de desenvolvimento | Código-fonte | Documentação |
+|---|---|---|---|
+| Semana 1 | Deteção de tramas e autocorrelação | [Código](week1/) | [Wiki 1](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-1---Frame-Detection) |
+| Semana 2 | Sincronização do preâmbulo curto | [Código](week2/) | [Wiki 2](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-2) |
+| Semana 3 | Sincronização do preâmbulo longo | [Código](week3/) | [Wiki 3](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-3) |
+| Semana 4 | Desmodulação OFDM e FFT | [Código](week4/) | [Wiki 4](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-4) |
+| Semana 5 | Equalização do canal | [Código](week5/) | [Wiki 5](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-5) |
+| Semana 6 | Processamento do campo SIGNAL | [Código](week6/) | [Wiki 6](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-6) |
+| Semana 7 | Descodificação de tramas MAC | [Código](week7/) | [Wiki 7](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-7) |
+| Semana 8 | Interoperabilidade com o ADALM-Pluto | [Código](week8/) | [Wiki 8](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-8) |
 
 ## Melhoramentos do Recetor
 
-| Melhoramento | Documentação |
-|---|---|
-| Geração controlada de tramas e melhoria da sincronização | [Aceder](melhoramentos/frame_size_modulation/) |
-| Avaliação do desempenho dos equalizadores | [Aceder](melhoramentos/equalizer_analysis/) |
-| Adaptação do limite de encaminhamento de amostras | [Aceder](melhoramentos/dynamic_frame/) |
-| Seleção do equalizador durante a execução | [Aceder](melhoramentos/interactive_receiver/) |
+| Melhoramento | Código-fonte | Documentação |
+|---|---|---|
+| Controlled Frame Generation and Synchronization Reliability | [Código](enhancements/frame_generation_sync/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Controlled-Frame-Generation-and-Synchronization-Reliability) |
+| Channel Equalization Performance | [Código](enhancements/equalizer_performance/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Channel-Equalization-Performance) |
+| Adaptive Frame Length Processing - Experimental Study | [Código](enhancements/adaptive_frame_length/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Adaptive-Frame-Length-Processing) |
+| Runtime Equalizer Selection | [Código](enhancements/interactive_receiver/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Runtime-Equalizer-Selection) |
 
 ## Execução do Recetor
 
@@ -65,8 +65,6 @@ Para consultar a configuração da rede Wi-Fi, executar:
 netsh wlan show interfaces
 ```
 
-Identificar o canal utilizado e selecionar a frequência central correspondente, de acordo com a tabela seguinte, relativa à banda de 2,4 GHz.
-
 | Canal Wi-Fi | Frequência (MHz) | Frequência (Hz) |
 |---:|---:|---:|
 | 1 | 2412 | 2412000000 |
@@ -88,19 +86,39 @@ Atualizar a frequência nos seguintes blocos do GNU Radio:
 - **PlutoSDR Source:** LO Frequency.
 - **WiFi Frame Equalizer:** Frequency.
 
+### Execução do circuito
+
+1. Abrir o ficheiro `final_version/week8_final_pluto.grc` no GNU Radio.
+2. Configurar o URI do ADALM-Pluto e a frequência central.
+3. Gerar o código Python (F5).
+4. Executar o circuito (F6).
+5. Selecionar o equalizador pretendido.
+
 ### Geração de resultados e gráficos
 
 A partir da pasta principal do projeto, executar:
 
 ```bash
-python week8/optimized/analyze_results.py
+python final_version/analyze_results.py
 ```
 
-Caso as bibliotecas necessárias não estejam instaladas, executar:
+Para analisar um ficheiro CSV específico:
+
+```bash
+python final_version/analyze_results.py caminho_do_ficheiro.csv
+```
+
+Caso as bibliotecas necessárias não estejam instaladas:
 
 ```bash
 python -m pip install pandas matplotlib
 ```
+
+## Documentação
+
+Toda a fundamentação teórica, implementação e avaliação experimental encontra-se disponível na Wiki do projeto.
+
+**[Aceder à Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki)**
 
 ## Referências
 
@@ -108,3 +126,4 @@ python -m pip install pandas matplotlib
 - [GNU Radio](https://www.gnuradio.org/)
 - [gr-ieee802-11](https://github.com/bastibl/gr-ieee802-11)
 - [ADALM-Pluto](https://www.analog.com/en/resources/evaluation-hardware-and-software/evaluation-boards-kits/adalm-pluto.html)
+- [Referências bibliográficas completas](https://github.com/Mariapeixoto12/SDR-project/wiki/References)
