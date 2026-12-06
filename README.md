@@ -25,7 +25,7 @@ A versão final reúne a implementação desenvolvida ao longo das oito semanas 
 
 | Semana | Etapa de desenvolvimento | Código-fonte | Documentação |
 |---|---|---|---|
-| Semana 1 | Deteção de tramas e autocorrelação | [Código](week1/) | [Wiki 1](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-1---Frame-Detection) |
+| Semana 1 | Deteção de tramas e autocorrelação | [Código](week1/) | [Wiki 1](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-1-%E2%80%90-Frame-Detection) |
 | Semana 2 | Sincronização do preâmbulo curto | [Código](week2/) | [Wiki 2](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-2) |
 | Semana 3 | Sincronização do preâmbulo longo | [Código](week3/) | [Wiki 3](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-3) |
 | Semana 4 | Desmodulação OFDM e FFT | [Código](week4/) | [Wiki 4](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-4) |
@@ -42,6 +42,8 @@ A versão final reúne a implementação desenvolvida ao longo das oito semanas 
 | Channel Equalization Performance | [Código](enhancements/equalizer_performance/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Channel-Equalization-Performance) |
 | Adaptive Frame Length Processing - Experimental Study | [Código](enhancements/adaptive_frame_length/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Adaptive-Frame-Length-Processing) |
 | Runtime Equalizer Selection | [Código](enhancements/interactive_receiver/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Runtime-Equalizer-Selection) |
+| Packet Delivery Ratio | [Código e medições](enhancements/pdr_analysis/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Packet-Delivery-Ratio) |
+| Comparação dos recetores | [Medições](week8/comparacao/) | [Wiki](https://github.com/Mariapeixoto12/SDR-project/wiki/Week-8-Receiver-Comparison) |
 
 ## Execução do Recetor
 
@@ -126,4 +128,3 @@ Toda a fundamentação teórica, implementação e avaliação experimental enco
 - [GNU Radio](https://www.gnuradio.org/)
 - [gr-ieee802-11](https://github.com/bastibl/gr-ieee802-11)
 - [ADALM-Pluto](https://www.analog.com/en/resources/evaluation-hardware-and-software/evaluation-boards-kits/adalm-pluto.html)
-- [Referências bibliográficas completas](https://github.com/Mariapeixoto12/SDR-project/wiki/References)
