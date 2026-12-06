@@ -1,246 +1,283 @@
-# IEEE 802.11 OFDM Receiver
 
-## Objetivo do projeto
+# IEEE 802.11 OFDM Receiver — GNU Radio and ADALM-Pluto
 
-Este projeto tem como objetivo estudar, implementar e avaliar um recetor OFDM compatível com IEEE 802.11a/g/p, utilizando GNU Radio e o módulo gr-ieee802-11.
+## 1. Project Overview
 
-O desenvolvimento foi realizado progressivamente, desde a deteção inicial das tramas até à descodificação do payload e à receção de sinais Wi-Fi reais utilizando o ADALM-Pluto.
+This project focuses on the implementation, development and experimental evaluation of an IEEE 802.11 OFDM receiver using GNU Radio and Software Defined Radio (SDR).
 
-O trabalho tem como base o artigo [An IEEE 802.11a/g/p OFDM Receiver for GNU Radio](https://doi.org/10.1145/2491246.2491248), de Bloessl et al.
+The receiver was progressively developed throughout eight weekly stages, starting with frame detection and synchronization and progressing towards the reception and decoding of real Wi-Fi signals using the ADALM-Pluto.
 
-## Week 1 - Deteção de tramas
+Following the initial implementation, several improvements were investigated to evaluate synchronization reliability, channel equalization, sample processing and receiver interoperability.
 
-O ficheiro [week1_frame_detection.grc](week1/week1_frame_detection.grc) lê amostras de uma gravação em banda base e calcula uma correlação normalizada com atraso de 16 amostras.
+## 2. Project Objectives
 
-A investigação, a descrição do cálculo e os resultados estão em [WEEK1.md](week1/WEEK1.md).
+- Understand the physical layer of IEEE 802.11 OFDM communications.
+- Implement frame detection and synchronization mechanisms.
+- Perform carrier frequency offset estimation and correction.
+- Implement OFDM demodulation and channel equalization.
+- Decode SIGNAL fields and MAC frames.
+- Receive and decode real over-the-air Wi-Fi transmissions.
+- Evaluate receiver performance under different channel conditions.
+- Investigate improvements to the original receiver architecture.
+- Implement automated experimental data collection and analysis.
 
-### Preparação
+## 3. Technologies and Tools
 
-1. Descompactar `Wifi_Project_Baseband_recordings.tar.gz` e guardar a gravação `Sample1_20MHz_Channel36.bin` no computador.
-2. Abrir o ficheiro `.grc` no GNU Radio Companion 3.10, verificar o caminho configurado no File Source e executar com F6. As amostras são interpretadas como valores complexos, com 32 bits para cada componente I/Q.
-3. A gravação é grande (aproximadamente 1,6 GB), pelo que não foi incluída no GitHub.
+| Technology | Application |
+|---|---|
+| GNU Radio | Signal processing and receiver implementation |
+| GNU Radio Companion | Flowgraph development |
+| Python | Custom processing blocks and experimental analysis |
+| gr-ieee802-11 | IEEE 802.11 physical and MAC layer processing |
+| ADALM-Pluto | Over-the-air Wi-Fi reception |
+| NumPy | Numerical processing and signal generation |
+| Pandas | Experimental data analysis |
+| Matplotlib | Results visualization |
+| Git and GitHub | Version control and documentation |
 
-O File Source está configurado para utilizar um excerto da gravação. A variável `samp_rate` corresponde à frequência de amostragem de 20 MS/s, enquanto `playback_rate` controla a velocidade de reprodução do ficheiro.
+## 4. Final Receiver
 
-Para experimentar diferentes janelas de autocorrelação, podemos alterar a variável `nwin` e executar novamente o circuito.
+The final implementation is available in the [final_version](final_version/) directory.
 
-### Reproduzir a comparação
+**Main flowgraph:** [week8_final_pluto.grc](final_version/week8_final_pluto.grc)
 
-Com Python, NumPy e Matplotlib instalados, executar a partir da pasta principal do repositório:
+The final receiver includes:
 
-```text
-python experiments/compare_windows.py recordings/Sample1_20MHz_Channel36.bin
-```
+- Real-time reception using the ADALM-Pluto.
+- Autocorrelation-based frame detection.
+- Symmetric autocorrelation normalization.
+- FIR-based correlation and energy accumulation.
+- Short and long preamble synchronization.
+- Carrier frequency offset correction.
+- OFDM demodulation.
+- Runtime equalizer selection.
+- SIGNAL and MAC frame decoding.
+- Automatic receiver statistics collection.
+- CSV export and experimental results visualization.
 
-Este comando pressupõe que a gravação foi colocada na pasta `recordings`, na raiz do projeto.
+Detailed information:
 
-O script gera o gráfico [compare_windows.png](experiments/compare_windows.png), permitindo comparar os resultados obtidos para diferentes valores de `NWin`.
+- [Final receiver documentation](final_version/README.md)
+- [Final receiver experimental results](final_version/RESULTS.md)
 
-## Week 2 - Sync Short
+### Preliminary Over-the-Air Results
 
-Nesta semana, acrescentámos o bloco **WiFi Sync Short** para detetar possíveis inícios de trama a partir da autocorrelação calculada na Week 1.
+During a preliminary Wi-Fi reception experiment, the receiver successfully decoded 295 MAC frames within 10.39 seconds.
 
-Testámos diferentes valores de **Threshold** e **Min Plateau**, observando as etiquetas `wifi_start` produzidas pelo bloco.
+| Metric | Observed value |
+|---|---:|
+| Valid MAC frames | 295 |
+| Observation time | 10.39 s |
+| Mean SNR | 24.27 dB |
+| Frame decoding rate | 28.39 frames/s |
 
-O circuito está disponível em [week2_sync_short.grc](week2/week2_sync_short.grc).
+These measurements correspond to a periodic statistics report during reception and not to a complete controlled transmission experiment.
 
-A montagem, os testes e os resultados encontram-se em [WEEK2.md](week2/WEEK2.md).
+## 5. Weekly Development
 
-As capturas de ecrã estão na pasta [prints/week2](prints/week2/).
+The initial receiver was progressively implemented and validated throughout eight development stages.
 
-## Week 3 - Frequency Offset Correction
+| Week | Development stage | Documentation |
+|---|---|---|
+| Week 1 | Frame detection and autocorrelation | [Week 1](week1/) |
+| Week 2 | Short preamble synchronization | [Week 2](week2/) |
+| Week 3 | Long preamble synchronization | [Week 3](week3/) |
+| Week 4 | OFDM demodulation and FFT processing | [Week 4](week4/) |
+| Week 5 | Channel equalization | [Week 5](week5/) |
+| Week 6 | SIGNAL field processing | [Week 6](week6/) |
+| Week 7 | MAC frame decoding and statistics | [Week 7](week7/) |
+| Week 8 | ADALM-Pluto interoperability | [Week 8](week8/) |
 
-Nesta semana, acrescentámos o bloco **WiFi Sync Long** ao circuito da Week 2, para estudar a correção do desvio residual de frequência e o funcionamento da entrada atrasada.
+These directories preserve the progressive development of the receiver and its intermediate implementations.
 
-Realizámos experiências com diferentes valores de **Sync Length** e **Delay**, comparando as etiquetas de sincronização e as amostras de saída.
+## 6. Receiver Improvements
 
-O circuito está disponível em [week3_sync_long.grc](week3/week3_sync_long.grc).
+Following the initial implementation, additional experiments were developed to investigate receiver performance and identify opportunities for improvement.
 
-A explicação, as experiências e os resultados encontram-se em [WEEK3.md](week3/WEEK3.md).
+### 6.1. Equalizer Analysis
 
-As capturas de ecrã estão na pasta [prints/week3](prints/week3/).
+Four channel equalization algorithms were evaluated:
 
-## Week 4 - Symbol Alignment
+- Least Squares (LS)
+- Least Mean Squares (LMS)
+- Comb (COMB)
+- Spectral Temporal Averaging (STA)
 
-Nesta semana, estudámos o alinhamento dos símbolos OFDM e a remoção do prefixo cíclico pelo **WiFi Sync Long**.
+The experiments considered reference signals, additive noise, multipath propagation, time-varying fading and real Wi-Fi reception.
 
-Acrescentámos um **Stream to Vector** e uma **FFT de 64 pontos** para observar as subportadoras no domínio da frequência.
+Controlled recordings with higher-order modulation allowed more significant performance differences to be observed between the equalizers.
 
-O circuito está disponível em [WEEK4.grc](week4/WEEK4.grc), e a explicação, as experiências e os resultados encontram-se em [WEEK4.md](week4/WEEK4.md).
+The multipath and fading experiments using 64-QAM provided particularly relevant results.
 
-As capturas de ecrã estão na pasta [prints/week4](prints/week4/).
+- [Implementation and methodology](melhoramentos/equalizer_analysis/EQUALIZER_ANALYSIS.md)
+- [Experimental results](melhoramentos/equalizer_analysis/RESULTS.md)
 
-## Week 5 - Correção de fase
+### 6.2. Frame Size and Modulation
 
-Comparámos a estimativa de fase do WiFi Frame Equalizer com 0° e +20° de rotação introduzida depois da FFT.
+A controlled frame generation mechanism was implemented to evaluate receiver behaviour with known numbers of transmitted frames.
 
-A estimativa acompanhou a rotação e a constelação à saída ficou nas duas posições esperadas em BPSK.
+The experiments considered 1,500-byte application payloads using BPSK and 64-QAM modulation.
 
-O [fluxograma](week5/WEEK5.grc), o [sinal de referência](week5/week5_referencia.bin) e os [resultados](week5/RESULTADOS.md) estão na pasta `week5`.
+During this evaluation, unexpected synchronization detections were observed in the Moving Average implementation.
 
-As capturas de ecrã estão na pasta [prints/week5](prints/week5/).
+Replacing the Moving Average blocks with FIR filters, together with the revised normalization and recording padding, resulted in successful decoding of all 20 transmitted frames in the selected controlled tests.
 
-## Week 6 - Equalização e campo SIGNAL
+The FIR-based implementation was subsequently retained in the final receiver.
 
-Estudámos a equalização e a leitura do campo SIGNAL, através do qual o recetor identifica o comprimento e a codificação da trama.
+- [Implementation and methodology](melhoramentos/frame_size_modulation/FRAME_SIZE_MODULATION.md)
+- [Experimental results](melhoramentos/frame_size_modulation/RESULTS.md)
 
-O [fluxograma](week6/WEEK6.grc) permite observar as etiquetas `encoding` e `frame bytes`.
+### 6.3. Dynamic Frame Length
 
-A explicação e a verificação inicial estão em [RESULTADOS.md](week6/RESULTADOS.md).
+An experimental synchronization block was developed to investigate adaptive sample forwarding limits.
 
-As capturas de ecrã estão na pasta [prints/week6](prints/week6/).
+The mechanism uses information obtained from previously decoded frames to estimate the forwarding limit of subsequent frames.
 
-## Week 7 - Descodificação do payload
+Using a safety margin of 400 samples, the following reductions in forwarded samples were obtained:
 
-Acrescentámos os blocos **WiFi Decode MAC**, **WiFi Parse MAC** e **Message Debug** para estudar a descodificação da trama, incluindo o deinterleaving, a descodificação convolucional, o descrambling e a verificação CRC.
+| Modulation | Sample reduction | Valid frames |
+|---|---:|---:|
+| BPSK 1/2 | 1.46% | 20/20 |
+| 64-QAM 3/4 | 9.83% | 20/20 |
 
-Utilizando o sinal de referência da Week 5, conseguimos recuperar uma trama MAC válida e o payload original de dez caracteres `x`.
+These results were obtained under controlled conditions with homogeneous frame configurations.
 
-Posteriormente, acrescentámos um Embedded Python Block, denominado **MAC Frame Counter**, para contabilizar automaticamente as tramas que passaram a verificação CRC.
+The implementation remains an independent experimental improvement and was not integrated into the final real-time receiver.
 
-- [Circuito inicial](week7/WEEK7.grc)
-- [Circuito melhorado](week7/week7upgrated.grc)
-- [Documentação e resultados](week7/week7.md)
-- [Capturas de ecrã](prints/week7/)
+- [Implementation and methodology](melhoramentos/dynamic_frame/DYNAMIC_FRAME.md)
+- [Experimental results](melhoramentos/dynamic_frame/RESULTS.md)
 
-## Week 8 - Interoperability
+### 6.4. Interactive Receiver
 
-Adaptámos o recetor desenvolvido nas semanas anteriores para receber e descodificar sinais Wi-Fi pelo ar, utilizando o ADALM-Pluto.
+An interactive receiver was developed to allow runtime selection of the channel equalization algorithm.
 
-Substituímos o File Source pelo PlutoSDR Source, mantendo uma frequência de amostragem de 20 MS/s e configurando a frequência central de acordo com o canal Wi-Fi utilizado.
+The implementation includes:
 
-Melhorámos também o MAC Frame Counter, permitindo recolher automaticamente informações sobre:
+- Graphical equalizer selection.
+- Runtime algorithm switching.
+- Independent statistics for each equalizer selection.
+- Automatic CSV generation.
+- Optional autocorrelation visualization.
 
-- Número de tramas válidas.
-- Taxa média de receção.
-- SNR.
-- CFO.
-- Modulação e taxa de codificação.
-- Débito binário nominal.
-- Tipo e subtipo das tramas MAC.
-- Comprimento das PDUs descodificadas.
+This functionality was incorporated into the final ADALM-Pluto receiver.
 
-Os resultados são exportados automaticamente para ficheiros CSV.
+- [Implementation and methodology](melhoramentos/interactive_receiver/INTERACTIVE_RECEIVER.md)
+- [Experimental results](melhoramentos/interactive_receiver/RESULTS.md)
 
-Validámos experimentalmente a receção de tramas com diferentes comprimentos e modulações BPSK, QPSK e 16-QAM.
+## 7. Repository Structure
 
-Durante um dos ensaios, foram registadas 5377 tramas válidas, com 19 comprimentos distintos de PDUs, entre 10 e 375 bytes, excluindo o FCS.
+    SDR-project/
+    |
+    |-- final_version/
+    |   |-- README.md
+    |   |-- RESULTS.md
+    |   |-- week8_final_pluto.grc
+    |   |-- analyze_results.py
+    |   `-- results/
+    |
+    |-- melhoramentos/
+    |   |-- equalizer_analysis/
+    |   |   |-- baseline/
+    |   |   |-- noise/
+    |   |   |-- multipath/
+    |   |   |-- fading/
+    |   |   `-- pluto/
+    |   |-- frame_size_modulation/
+    |   |-- dynamic_frame/
+    |   `-- interactive_receiver/
+    |
+    |-- experiments/
+    |-- prints/
+    |-- week1/
+    |-- week2/
+    |-- week3/
+    |-- week4/
+    |-- week5/
+    |-- week6/
+    |-- week7/
+    |-- week8/
+    `-- README.md
 
-Apesar da ocorrência de overflows durante a aquisição, conseguimos demonstrar a interoperabilidade do recetor com dispositivos Wi-Fi reais através de tramas compatíveis com o formato OFDM legacy.
+## 8. Running the Final Receiver
 
-- [Circuito inicial](week8/week8_upgrated.grc)
-- [Circuito otimizado](week8/week8_optimized.grc)
-- [Documentação e resultados](week8/WEEK8_UPGRADED.md)
-- [Programa de análise dos resultados](week8/analyze_results.py)
-- [Resultados experimentais](week8/results/)
-- [Capturas de ecrã](prints/week8/)
+### Requirements
 
-## Otimização do recetor
+- GNU Radio
+- gr-ieee802-11
+- GNU Radio IIO support
+- ADALM-Pluto
+- Python
+- NumPy
+- Pandas
+- Matplotlib
 
-Após a validação da receção pelo ar, realizámos algumas alterações com o objetivo de otimizar o processamento e melhorar a análise do desempenho do recetor.
+Pandas and Matplotlib are required for the experimental analysis script.
 
-As principais alterações realizadas foram:
+### Receiver Execution
 
-- Substituição dos filtros FIR por Moving Average.
-- Normalização simétrica da autocorrelação.
-- Remoção de operações redundantes.
-- Desativação de blocos de visualização desnecessários.
-- Testes com os equalizadores LS, LMS, COMB e STA.
-- Testes com diferentes tamanhos de buffer.
-- Recolha automática de estatísticas experimentais.
-- Exportação dos resultados para CSV.
+1. Connect the ADALM-Pluto to the computer.
+2. Open the Radioconda Prompt.
+3. Identify the available SDR device:
 
-A configuração atualmente selecionada no circuito otimizado utiliza o equalizador LMS e um buffer de 262144 amostras.
+       iio_info -s
 
-Uma vez que os testes pelo ar foram realizados com tráfego variável e na presença de overflows, será necessário comparar as diferentes configurações em condições controladas para determinar o impacto das otimizações.
+4. Open GNU Radio Companion.
+5. Open `final_version/week8_final_pluto.grc`.
+6. Update the PlutoSDR device URI if necessary.
+7. Configure the receiver frequency according to the selected Wi-Fi channel.
+8. Generate and execute the flowgraph.
+9. Select the desired equalization algorithm.
+10. Monitor the decoded MAC frames and receiver statistics.
 
-O circuito otimizado e o respetivo código Python encontram-se disponíveis em:
+The receiver operates with a sampling rate of 20 MS/s, corresponding to the legacy 20 MHz IEEE 802.11 OFDM physical layer.
 
-- [week8_optimized.grc](week8/week8_optimized.grc)
-- [WEEK8_OPTIMIZED.py](week8/WEEK8_OPTIMIZED.py)
-- [WEEK8_OPTIMIZED_epy_block_0.py](week8/WEEK8_OPTIMIZED_epy_block_0.py)
+## 9. Experimental Data Analysis
 
-## Análise automática dos resultados
+The receiver automatically exports experimental data to CSV files.
 
-Para facilitar a análise dos resultados experimentais, desenvolvemos um programa Python independente do GNU Radio.
+The collected information includes:
 
-O programa permite gerar gráficos relativos a:
+- Number of decoded MAC frames.
+- Signal-to-noise ratio (SNR).
+- Carrier frequency offset (CFO).
+- Modulation and coding scheme.
+- Data rate.
+- MAC frame type and subtype.
+- Frame length.
+- Elapsed reception time.
+- Selected equalization algorithm.
 
-- Evolução do SNR.
-- Evolução do CFO.
-- Evolução do CFO absoluto.
-- Número acumulado de tramas válidas.
-- Distribuição das modulações.
-- Distribuição dos tipos e subtipos MAC.
-- SNR por modulação.
+To generate the experimental plots, execute the following command from the repository root:
 
-Para instalar as bibliotecas necessárias:
+    python final_version/analyze_results.py
 
-```powershell
-python -m pip install pandas matplotlib
-```
+The generated plots and statistical summaries are stored in the corresponding results directory.
 
-Para executar o programa a partir da pasta principal do projeto:
+## 10. Experimental Limitations
 
-```powershell
-python week8/analyze_results.py
-```
+The following limitations were identified throughout the project:
 
-Por defeito, é selecionado o ficheiro CSV mais recente da pasta `week8/results`.
+- USB throughput and processing constraints may cause SDR sample overflows.
+- Real Wi-Fi traffic is uncontrolled and varies between experiments.
+- Packet Delivery Ratio cannot be established without a known number of transmitted frames.
+- Reported SNR values depend on the equalization implementation.
+- Offline execution times with Throttle blocks do not directly represent computational efficiency.
+- Runtime equalizer switching may introduce transient effects.
+- The adaptive frame length mechanism requires additional validation under heterogeneous traffic conditions.
 
-A implementação do programa encontra-se concluída, faltando validar a sua execução e os gráficos gerados.
+These limitations were considered when interpreting the experimental results and selecting the improvements integrated into the final receiver.
 
-## Ligação ao ADALM-Pluto
+## 11. Conclusion
 
-Para identificar o endereço do ADALM-Pluto, executar o seguinte comando no Radioconda Prompt:
+The project successfully demonstrated the progressive implementation of an IEEE 802.11 OFDM receiver and its interoperability with real Wi-Fi transmissions using the ADALM-Pluto.
 
-```bash
-iio_info -s
-```
+The additional experiments enabled the evaluation of different equalization algorithms, the identification of synchronization issues and the development of an interactive receiver with automated experimental data collection.
 
-O endereço USB apresentado deve ser colocado no campo `IIO context URI` do bloco PlutoSDR Source.
+The final implementation incorporates the improvements selected for real-time operation, while independent experimental implementations are preserved for further evaluation.
 
-Para identificar o canal Wi-Fi utilizado pelo computador, executar:
+## 12. References
 
-```powershell
-netsh wlan show interfaces
-```
-
-A frequência central deve ser atualizada no PlutoSDR Source e no WiFi Frame Equalizer de acordo com o canal identificado.
-
-## Melhoramentos experimentais
-
-Desenvolvemos uma implementação experimental do Sync Short em Python, com o objetivo de estudar o encaminhamento das amostras e as limitações associadas ao comprimento das tramas.
-
-Foram acrescentadas as seguintes funcionalidades:
-
-- Contabilização das amostras recebidas, encaminhadas e descartadas.
-- Contabilização das deteções de possíveis inícios de trama.
-- Cálculo do número de símbolos OFDM a partir do campo SIGNAL.
-- Cálculo do número nominal de amostras de cada trama.
-- Comunicação por mensagens entre o Frame Length Calculator e o Custom Sync Short.
-
-O encaminhamento dinâmico das amostras encontra-se ainda em estudo.
-
-Os resultados experimentais da Week 8 demonstram que o recetor atual já permite descodificar tramas de diferentes comprimentos. Assim, esta investigação pretende avaliar possíveis melhorias na eficiência do processamento e na receção de tramas longas e consecutivas.
-
-- [Circuito experimental](melhoramentos/dynamic_frame.grc)
-- [Código Python](melhoramentos/dynamic_frame.py)
-- [Resultados experimentais](melhoramentos/results/)
-
-## Trabalho futuro
-
-- Avaliar o desempenho do recetor original e otimizado em condições controladas.
-- Comparar os equalizadores LS, LMS, COMB e STA utilizando o mesmo sinal de referência.
-- Validar experimentalmente a modulação 64-QAM.
-- Avaliar a receção de tramas longas e consecutivas.
-- Avaliar o Packet Delivery Ratio (PDR) em função do SNR.
-- Investigar possíveis soluções para reduzir os overflows.
-- Validar a análise automática dos resultados experimentais.
-
-## Referências
-
-- B. Bloessl, M. Segata, C. Sommer e F. Dressler, [An IEEE 802.11a/g/p OFDM Receiver for GNU Radio](https://doi.org/10.1145/2491246.2491248), 2013.
+- B. Bloessl, M. Segata, C. Sommer and F. Dressler, "An IEEE 802.11a/g/p OFDM Receiver for GNU Radio," ACM SIGCOMM Workshop on Software Radio Implementation Forum, 2013.
 - [GNU Radio](https://www.gnuradio.org/)
 - [gr-ieee802-11](https://github.com/bastibl/gr-ieee802-11)
-- [GNU Radio - Stream Tags](https://wiki.gnuradio.org/index.php/Stream_Tags)
+- [ADALM-Pluto](https://www.analog.com/en/resources/evaluation-hardware-and-software/evaluation-boards-kits/adalm-pluto.html)
