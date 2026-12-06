@@ -88,7 +88,7 @@ class multipath_64qam(gr.top_block, Qt.QWidget):
         self.ieee802_11_parse_mac_0 = ieee802_11.parse_mac(False, False)
         self.ieee802_11_frame_equalizer_0 = ieee802_11.frame_equalizer(ieee802_11.STA, 2412000000, samp_rate, False, False)
         self.ieee802_11_decode_mac_0 = ieee802_11.decode_mac(False, False)
-        self.file_source = blocks.file_source(gr.sizeof_gr_complex*1, 'C:\\Users\\Maria\\Desktop\\MESTRADO\\SDR\\melhoramentos\\frame_size_modulation\\64qam_1500bytes_padded.bin', False, 0, 0)
+        self.file_source = blocks.file_source(gr.sizeof_gr_complex*1, 'C:\\Users\\Maria\\Desktop\\MESTRADO\\SDR\\enhancements\\frame_generation_sync\\64qam_1500bytes_padded.bin', False, 0, 0)
         self.file_source.set_begin_tag(pmt.PMT_NIL)
         self.fft_vxx_1 = fft.fft_vcc(64, True, window.rectangular(64), True, 1)
         self.epy_block_0 = epy_block_0.blk(equalizer="STA", report_interval=5)

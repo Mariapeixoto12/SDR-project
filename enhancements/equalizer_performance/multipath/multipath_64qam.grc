@@ -660,7 +660,7 @@ blocks:
     alias: ''
     begin_tag: pmt.PMT_NIL
     comment: Amostras complexas do loopback, captadas antes do canal simulado
-    file: C:\Users\Maria\Desktop\MESTRADO\SDR\melhoramentos\frame_size_modulation\64qam_1500bytes_padded.bin
+    file: C:\Users\Maria\Desktop\MESTRADO\SDR\enhancements\frame_generation_sync\64qam_1500bytes_padded.bin
     length: '0'
     maxoutbuf: '0'
     minoutbuf: '0'
